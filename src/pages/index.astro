@@ -43,6 +43,7 @@ const jsonLd = {
   genre: ['Tactics', 'Strategy', 'Turn-based'],
   playMode: 'SinglePlayer',
   inLanguage: 'en',
+  author: site.developer ? { '@type': 'Person', name: site.developer } : undefined,
   url: absolute('', Astro.site),
   image: absolute('og-default.jpg', Astro.site),
 };

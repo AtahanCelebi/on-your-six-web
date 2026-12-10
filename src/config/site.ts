@@ -4,8 +4,8 @@ import { SUPPORT_FORM_ENDPOINT } from 'astro:env/server';
  * Central site configuration. Everything the studio has not decided yet stays `null`
  * here and the pages render an honest "not announced" state instead of an invented value.
  *
- * Before an App Store / Google Play submission, fill `developer` and `contact`
- * (run `npm run check:store` — it fails while they are missing).
+ * An App Store / Google Play submission needs `developer` and `contact`
+ * (`npm run check:store` fails while either is missing; both were set in 2026-12).
  */
 export interface SiteConfig {
   /** Game title as shown on the site. */
@@ -20,8 +20,10 @@ export interface SiteConfig {
   description: string;
   /** Default UI language of the site. Turkish strings can be added later (see README). */
   locale: 'en';
-  /** Developer / studio name. Not announced yet. */
+  /** Developer name, as on the store listings and in the copyright line. */
   developer: string | null;
+  /** Who the developer is, in a few words. Shown in the privacy policy and the press kit. */
+  developerNote: string | null;
   /** Public contact for support and privacy requests. Required by Apple (Support URL) and Google Play. */
   contact: { email: string | null; supportNote: string | null };
   /**
@@ -55,7 +57,9 @@ export const site: SiteConfig = {
   description:
     'A top-down tactical SWAT game in development. Plan every move of a four-operator team, then watch both sides act at the same time.',
   locale: 'en',
-  developer: null,
+  // Decided by the developer on 2026-12-11 (relayed by the coordinator session): an individual, no company.
+  developer: 'Atahan Çelebi',
+  developerNote: 'Individual developer, not a company',
   // Public developer contact, decided by the developer on 2026-12-10. Google Play shows it on the store listing.
   // (The support form's recipient is set separately, only in the form backend: form-backend/README.md.)
   contact: { email: 'atahancelebi98@gmail.com', supportNote: null },

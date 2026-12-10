@@ -17,7 +17,9 @@ import { href } from '~/lib/url';
 const updated = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
   new Date(site.privacyUpdated),
 );
-const who = site.developer ?? `the developer of ${site.title}`;
+const who = site.developer
+  ? `${site.developer}${site.developerNote ? ` (${site.developerNote.toLowerCase()})` : ''}`
+  : `the developer of ${site.title}`;
 const form = site.supportForm;
 const hasForm = form.endpoint !== null;
 const channels = hasForm ? (site.contact.email ? 'through the support form or by email' : 'through the support form') : 'by email';
@@ -41,7 +43,7 @@ const channels = hasForm ? (site.contact.email ? 'through the support form or by
         <h2>Who this policy is from</h2>
         <p>
           This policy covers the game published under the working title <strong>{site.title}</strong>, on every platform it
-          is released on, and this website. It is provided by {who}.
+          is released on, and this website. {`It is provided by ${who}, who is responsible for the personal data described here.`}
           {!site.developer && ' The developer name will be added here before the game is offered on any store.'}
         </p>
 

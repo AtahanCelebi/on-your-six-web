@@ -66,8 +66,8 @@ Notes:
 Apple App Store Connect needs a **Privacy Policy URL** and a **Support URL**; Google Play needs a **privacy policy URL** and
 a developer contact email. The site provides `/privacy/` and `/support/` (plus `/credits/`). Before a store submission:
 
-1. Fill `developer` and `contact.email` in `src/config/site.ts`. Google Play shows the contact email publicly on the
-   store listing.
+1. Check `developer` and `contact.email` in `src/config/site.ts` (both set by the developer in 2026-12). Google Play
+   shows the contact email publicly on the store listing.
 2. Re-check every statement on `/privacy/` against the build being submitted (the comment at the top of
    `src/pages/privacy.astro` lists what was verified and how). Adding ads, analytics, accounts, cloud saves, crash SDKs or
    online features means updating the policy **first**.

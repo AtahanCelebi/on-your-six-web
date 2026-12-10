@@ -22,7 +22,7 @@ const shots = await Promise.all(
 
 const facts: { term: string; value: string | null; note?: string | undefined }[] = [
   { term: 'Title', value: site.title, note: site.isWorkingTitle ? 'Working title, not final' : undefined },
-  { term: 'Developer', value: site.developer },
+  { term: 'Developer', value: site.developer, note: site.developerNote ?? undefined },
   { term: 'Publisher', value: null },
   { term: 'Genre', value: 'Top-down tactical strategy, simultaneous turns' },
   { term: 'Players', value: 'Single player, offline' },
