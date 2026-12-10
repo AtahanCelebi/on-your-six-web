@@ -11,7 +11,7 @@ These are deliberately empty. The site shows "Not announced yet" or a visible no
 |---|---|---|---|
 | Final game name | config `title`, `isWorkingTitle` | Project Tactics, working title | "Working title" next to the wordmark and in the press fact sheet |
 | Developer / studio name | config `developer` | null | "Not announced yet" (press), omitted elsewhere |
-| Contact email | config `contact.email` | null | Notice on privacy, support and press pages |
+| Contact email | config `contact.email` | the developer's public address (decided 2026-12-10) | Email link on privacy, support and press pages; Play listing contact |
 | Publisher, release date, price | press page fact sheet | null | "Not announced yet" |
 | Press image usage terms | config `pressImageTerms` | null | "Not published yet. Please do not use these images until terms are published here." |
 | Social and community links | config `links` | empty | Nothing shown |

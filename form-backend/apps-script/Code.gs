@@ -2,17 +2,31 @@
  * Support form backend for the game website (website/src/components/SupportForm.astro).
  * Runs as a Google Apps Script web app in the developer's own Google account and emails each request.
  *
- * The recipient address is NOT in this file. Set it in the Apps Script editor:
- *   Project Settings -> Script Properties -> SUPPORT_TO = <address that receives support requests>
- * Optional: MAX_PER_HOUR (default 20) caps how many emails the form can send per hour.
+ * Same approach as the developer's earlier WordPress contact form (Contact Form 7 + an SMTP mailer), rebuilt here
+ * without any of its code: the recipient lives only in server-side settings, the visitor's address becomes Reply-To,
+ * fields are validated on the server and the answer is a status code the page can show. Not carried over: the
+ * CAPTCHA (Turnstile) and the confirmation email to the visitor (it would let anyone make this account email any
+ * address).
+ *
+ * Settings (Apps Script editor -> Project Settings -> Script Properties). None of them is in this file or the repo:
+ *   SUPPORT_TO      required  address that receives support requests
+ *   MAX_PER_HOUR    optional  emails allowed per clock hour (default 20), protects the daily MailApp quota
+ *   SUBJECT_PREFIX  optional  start of the email subject (default "[Support]")
+ *   SENDER_NAME     optional  display name of the sender (default "Website support form")
+ *   BLOCKED_WORDS   optional  comma-separated words or domains; a message containing one is dropped like spam
  *
  * Deploy: Deploy -> New deployment -> Web app, "Execute as: Me", "Who has access: Anyone".
- * The /exec URL it gives is the website's SUPPORT_FORM_ENDPOINT. See ../README.md.
+ * The /exec URL it gives is the website's SUPPORT_FORM_ENDPOINT. Steps: ../KURULUM.md (Turkish) or ../README.md.
  *
- * Responses are JSON: {"ok": true} or {"ok": false, "error": "invalid" | "busy" | "not_configured" | "server"}.
+ * Response (JSON):
+ *   {"ok": true,  "status": "mail_sent"}
+ *   {"ok": false, "status": "validation_failed", "invalid": ["email", "message", ...]}
+ *   {"ok": false, "status": "busy" | "not_configured" | "mail_failed"}
+ * Spam (honeypot filled or a blocked word) gets the same answer as a sent message, so bots learn nothing.
  */
 
 var LIMITS = { email: 254, name: 100, topic: 20, device: 100, version: 40, message: 5000 };
+var MIN_MESSAGE = 10;
 var TOPICS = {
   bug: 'Problem or bug',
   gameplay: 'Question about the game',
@@ -24,57 +38,70 @@ var EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
 function doPost(e) {
   try {
     var p = (e && e.parameter) || {};
+    var props = PropertiesService.getScriptProperties();
 
-    // Honeypot: people never see this field. Pretend success so bots learn nothing.
-    if (p._gotcha) return json_({ ok: true });
+    // Honeypot: people never see this field.
+    if (p._gotcha) return json_({ ok: true, status: 'mail_sent' });
 
-    var to = PropertiesService.getScriptProperties().getProperty('SUPPORT_TO');
-    if (!to) return json_({ ok: false, error: 'not_configured' });
+    var to = props.getProperty('SUPPORT_TO');
+    if (!to) return json_({ ok: false, status: 'not_configured' });
 
-    var email = field_(p.email, LIMITS.email);
-    var name = field_(p.name, LIMITS.name);
-    var topicKey = field_(p.topic, LIMITS.topic);
-    var device = field_(p.device, LIMITS.device);
-    var version = field_(p.version, LIMITS.version);
-    var message = text_(p.message, LIMITS.message);
+    var data = {
+      email: field_(p.email, LIMITS.email),
+      name: field_(p.name, LIMITS.name),
+      topic: field_(p.topic, LIMITS.topic),
+      device: field_(p.device, LIMITS.device),
+      version: field_(p.version, LIMITS.version),
+      message: text_(p.message, LIMITS.message),
+    };
 
-    if (!EMAIL_RE.test(email) || message.length < 10 || !TOPICS.hasOwnProperty(topicKey)) {
-      return json_({ ok: false, error: 'invalid' });
+    var invalid = [];
+    if (!EMAIL_RE.test(data.email)) invalid.push('email');
+    if (!TOPICS.hasOwnProperty(data.topic)) invalid.push('topic');
+    if (data.message.length < MIN_MESSAGE) invalid.push('message');
+    if (invalid.length) return json_({ ok: false, status: 'validation_failed', invalid: invalid });
+
+    if (blocked_(data, props.getProperty('BLOCKED_WORDS'))) return json_({ ok: true, status: 'mail_sent' });
+
+    if (!underHourlyLimit_(Number(props.getProperty('MAX_PER_HOUR')) || 20) || MailApp.getRemainingDailyQuota() < 1) {
+      return json_({ ok: false, status: 'busy' });
     }
-    if (!underHourlyLimit_() || MailApp.getRemainingDailyQuota() < 1) {
-      return json_({ ok: false, error: 'busy' });
-    }
 
-    var topic = TOPICS[topicKey];
+    var topic = TOPICS[data.topic];
     var body = [
       'Topic: ' + topic,
-      'From: ' + (name ? name + ' <' + email + '>' : email),
-      'Device and system: ' + (device || '-'),
-      'Game version: ' + (version || '-'),
+      'From: ' + (data.name ? data.name + ' <' + data.email + '>' : data.email),
+      'Device and system: ' + (data.device || '-'),
+      'Game version: ' + (data.version || '-'),
       'Received: ' + new Date().toISOString(),
       '',
-      message,
+      data.message,
       '',
       '-- Sent from the website support form. Reply to this email to answer the sender.',
     ].join('\n');
 
-    MailApp.sendEmail({
-      to: to,
-      replyTo: email,
-      subject: '[Support] ' + topic + ' from ' + email,
-      body: body,
-      name: 'Website support form',
-    });
-    return json_({ ok: true });
+    try {
+      MailApp.sendEmail({
+        to: to,
+        replyTo: data.email,
+        subject: (props.getProperty('SUBJECT_PREFIX') || '[Support]') + ' ' + topic + ' from ' + data.email,
+        body: body,
+        name: props.getProperty('SENDER_NAME') || 'Website support form',
+      });
+    } catch (mailErr) {
+      console.error(mailErr);
+      return json_({ ok: false, status: 'mail_failed' });
+    }
+    return json_({ ok: true, status: 'mail_sent' });
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, error: 'server' });
+    return json_({ ok: false, status: 'mail_failed' });
   }
 }
 
 /** A GET (someone opening the URL) does nothing. */
 function doGet() {
-  return json_({ ok: false, error: 'post_only' });
+  return json_({ ok: false, status: 'post_only' });
 }
 
 /** One line, trimmed, control characters removed, cut to max length. */
@@ -94,9 +121,19 @@ function text_(value, max) {
     .slice(0, max);
 }
 
-/** Simple counter per clock hour, so a flood cannot use up the account's daily email quota. */
-function underHourlyLimit_() {
-  var max = Number(PropertiesService.getScriptProperties().getProperty('MAX_PER_HOUR')) || 20;
+/** Like a disallowed-words list: any listed word or domain in the name or message marks the post as spam. */
+function blocked_(data, list) {
+  if (!list) return false;
+  var haystack = (data.name + '\n' + data.message).toLowerCase();
+  return list
+    .split(',')
+    .map(function (w) { return w.trim().toLowerCase(); })
+    .filter(function (w) { return w.length > 1; })
+    .some(function (w) { return haystack.indexOf(w) !== -1; });
+}
+
+/** Counter per clock hour, so a flood cannot use up the account's daily email quota. */
+function underHourlyLimit_(max) {
   var lock = LockService.getScriptLock();
   lock.waitLock(5000);
   try {

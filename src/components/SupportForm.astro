@@ -34,6 +34,7 @@ const fallback = site.contact.email
       data-msg-sent="Request sent. We will reply to the email address you gave."
       data-msg-failed={`Your request was not sent. ${fallback}`}
       data-msg-busy={`Too many requests are arriving right now, so yours was not sent. Try again in an hour. ${site.contact.email ? fallback : ''}`.trim()}
+      data-msg-invalid="Your request was not sent. Check these fields:"
     >
       <div class="sform__grid">
         <div class="sform__field">
@@ -98,7 +99,9 @@ const fallback = site.contact.email
 }
 
 <script>
-  type State = 'sending' | 'sent' | 'failed' | 'busy';
+  type State = 'sending' | 'sent' | 'failed' | 'busy' | 'invalid';
+  /** Backend answer: {ok, status} (see form-backend/README.md); `error` is the older name of `status`. */
+  type Result = { ok?: boolean; status?: string; error?: string; invalid?: string[] };
 
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-support-form]')) {
     const status = form.querySelector<HTMLElement>('[data-status]');
@@ -106,11 +109,35 @@ const fallback = site.contact.email
     const trap = form.querySelector<HTMLInputElement>('input[name="_gotcha"]');
     if (!status || !button) continue;
 
-    const show = (state: State): void => {
+    const show = (state: State, extra = ''): void => {
       const text = form.dataset[`msg${state.charAt(0).toUpperCase()}${state.slice(1)}`] ?? '';
-      status.textContent = text;
+      status.textContent = extra ? `${text} ${extra}` : text;
       status.dataset['state'] = state;
     };
+
+    const clearInvalid = (): void => {
+      for (const el of form.querySelectorAll('[aria-invalid="true"]')) el.removeAttribute('aria-invalid');
+    };
+
+    /** Marks the fields the server rejected and returns their labels, e.g. "Email address, Message." */
+    const markInvalid = (names: string[]): string => {
+      const labels: string[] = [];
+      for (const name of names) {
+        const el = form.elements.namedItem(name);
+        if (!(el instanceof HTMLElement)) continue;
+        el.setAttribute('aria-invalid', 'true');
+        const label = form.querySelector(`label[for="${el.id}"]`)?.firstChild?.textContent?.trim();
+        if (label) labels.push(label);
+      }
+      const first = names.map((n) => form.elements.namedItem(n)).find((el) => el instanceof HTMLElement);
+      if (first instanceof HTMLElement) first.focus();
+      return labels.length ? `${labels.join(', ')}.` : '';
+    };
+
+    // A field the server rejected stops being marked as soon as the person edits it.
+    form.addEventListener('input', (event) => {
+      if (event.target instanceof HTMLElement) event.target.removeAttribute('aria-invalid');
+    });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -124,6 +151,7 @@ const fallback = site.contact.email
       }
 
       button.disabled = true;
+      clearInvalid();
       show('sending');
       try {
         const body = new URLSearchParams();
@@ -135,17 +163,20 @@ const fallback = site.contact.email
           body,
           headers: { Accept: 'application/json' },
         });
-        let result: { ok?: boolean; error?: string } = {};
+        let result: Result = {};
         try {
-          result = (await response.json()) as typeof result;
+          result = (await response.json()) as Result;
         } catch {
           // A backend that answers 2xx without JSON still counts as sent.
         }
+        const code = result.status ?? result.error;
         if (response.ok && result.ok !== false) {
           form.reset();
           show('sent');
+        } else if (code === 'validation_failed' && result.invalid?.length) {
+          show('invalid', markInvalid(result.invalid));
         } else {
-          show(result.error === 'busy' ? 'busy' : 'failed');
+          show(code === 'busy' ? 'busy' : 'failed');
         }
       } catch {
         show('failed');
@@ -252,7 +283,8 @@ const fallback = site.contact.email
 
   /* Only after the person has typed, so an untouched form is not all red. */
   input:user-invalid,
-  textarea:user-invalid {
+  textarea:user-invalid,
+  [aria-invalid='true'] {
     border-color: var(--c-hostile);
   }
 
@@ -323,7 +355,8 @@ const fallback = site.contact.email
   }
 
   .sform__status[data-state='failed'],
-  .sform__status[data-state='busy'] {
+  .sform__status[data-state='busy'],
+  .sform__status[data-state='invalid'] {
     color: var(--c-hostile);
   }
 </style>

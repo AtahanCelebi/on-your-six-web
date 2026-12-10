@@ -56,7 +56,9 @@ export const site: SiteConfig = {
     'A top-down tactical SWAT game in development. Plan every move of a four-operator team, then watch both sides act at the same time.',
   locale: 'en',
   developer: null,
-  contact: { email: null, supportNote: null },
+  // Public developer contact, decided by the developer on 2026-12-10. Google Play shows it on the store listing.
+  // (The support form's recipient is set separately, only in the form backend: form-backend/README.md.)
+  contact: { email: 'atahancelebi98@gmail.com', supportNote: null },
   supportForm: {
     endpoint: checkedEndpoint(SUPPORT_FORM_ENDPOINT),
     // Matches the backend in form-backend/apps-script. Change both together if another form service is used.

@@ -5,7 +5,21 @@ email. This folder holds that endpoint as a Google Apps Script web app. It runs 
 costs nothing and needs no new service account.
 
 **Status:** written, not deployed and not tested against Google. Deploying it is the developer's step, because it
-runs in their Google account.
+runs in their Google account. Short Turkish step-by-step guide: [KURULUM.md](KURULUM.md).
+
+## Where the approach comes from
+
+The developer's earlier WordPress site sends its contact form with Contact Form 7 and an SMTP mailer plugin. That setup
+was read, but none of its code was copied (the plugins are GPL). This backend rebuilds the same approach for a static
+site:
+- The recipient is set only on the server: here Script Properties, there the WordPress admin.
+- The visitor's address becomes the email's Reply-To.
+- Fields are validated on the server, and the page gets a status code and the list of invalid fields.
+- An optional list of blocked words marks a message as spam.
+
+Two things were deliberately left out:
+- The CAPTCHA (Turnstile). A honeypot is used instead.
+- The confirmation email to the visitor. It would let anyone make this account send email to any address.
 
 ## Where the recipient address lives
 
@@ -21,6 +35,8 @@ the JavaScript, the workflow or any GitHub setting. The website only knows the w
 4. Still in Project Settings, under **Script Properties**, add:
    - `SUPPORT_TO`: the address that should receive support requests.
    - `MAX_PER_HOUR` (optional, default 20): a cap so a flood cannot use up the account's daily email quota.
+   - `SUBJECT_PREFIX` (optional, default `[Support]`) and `SENDER_NAME` (optional, default `Website support form`).
+   - `BLOCKED_WORDS` (optional): comma-separated words or domains. A message that contains one is dropped as spam.
 5. **Deploy → New deployment → Web app**. Set "Execute as" to **Me** and "Who has access" to **Anyone**. Authorise
    when asked, then copy the **Web app URL** (it ends in `/exec`).
 6. GitHub repository → Settings → Secrets and variables → Actions → **Variables** → New repository variable:
@@ -46,9 +62,12 @@ the same URL.
 
 - **Request:** `POST`, `application/x-www-form-urlencoded`, with the fields `email`, `name`, `topic`
   (`bug|gameplay|privacy|other`), `device`, `version`, `message` and `_gotcha`.
-- **Response:** JSON `{"ok": true}`, or `{"ok": false, "error": "invalid|busy|not_configured|server"}`. A 2xx response
-  that is not JSON counts as success, so a service such as Formspree also works. It needs the `Accept: application/json`
-  header, which the form sends, and its honeypot field is also `_gotcha`.
+- **Response:** JSON `{"ok": true, "status": "mail_sent"}`, `{"ok": false, "status": "validation_failed", "invalid":
+  ["email", ...]}` (the page marks those fields), or `{"ok": false, "status": "busy|not_configured|mail_failed"}`. Spam
+  gets the same answer as a sent message.
+- **Other services:** a 2xx response that is not JSON counts as success, and the older key `error` is read like `status`.
+  So a service such as Formspree also works. It needs the `Accept: application/json` header, which the form sends, and
+  its honeypot field is also `_gotcha`.
 - If you switch services, update `site.supportForm.processor` in `src/config/site.ts`. The privacy policy names that
   service.
 
