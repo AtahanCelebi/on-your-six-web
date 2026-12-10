@@ -50,9 +50,10 @@ export interface SiteConfig {
 }
 
 export const site: SiteConfig = {
-  title: 'Project Tactics',
-  wordmark: { small: 'Project', large: 'Tactics' },
-  isWorkingTitle: true,
+  // Final name, decided by the developer on 2026-12-11 (no App Store title clash found by the developer).
+  title: 'Pointman Tactics',
+  wordmark: { small: 'Pointman', large: 'Tactics' },
+  isWorkingTitle: false,
   tagline: 'SWAT urban operations',
   description:
     'A top-down tactical SWAT game in development. Plan every move of a four-operator team, then watch both sides act at the same time.',
@@ -73,7 +74,7 @@ export const site: SiteConfig = {
   links: [],
   build: { version: '0.1.0', stage: 'Early build, prototype' },
   pressImageTerms: null,
-  privacyUpdated: '2026-12-10',
+  privacyUpdated: '2026-12-11',
   themeColor: '#0b0e12',
 };
 

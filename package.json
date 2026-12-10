@@ -1,6 +1,6 @@
 {
-  "name": "project-tactics-website",
-  "description": "Static promotional website for the game (working title: Project Tactics). Astro, static output, GitHub Pages.",
+  "name": "pointman-tactics-website",
+  "description": "Static promotional website for the game Pointman Tactics. Astro, static output, GitHub Pages.",
   "private": true,
   "type": "module",
   "version": "0.1.0",

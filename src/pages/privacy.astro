@@ -42,7 +42,7 @@ const channels = hasForm ? (site.contact.email ? 'through the support form or by
       <div class="prose">
         <h2>Who this policy is from</h2>
         <p>
-          This policy covers the game published under the working title <strong>{site.title}</strong>, on every platform it
+          This policy covers the game <strong>{site.title}</strong>{site.isWorkingTitle ? ' (working title)' : ''}, on every platform it
           is released on, and this website. {`It is provided by ${who}, who is responsible for the personal data described here.`}
           {!site.developer && ' The developer name will be added here before the game is offered on any store.'}
         </p>

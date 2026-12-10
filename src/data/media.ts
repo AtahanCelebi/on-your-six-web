@@ -205,7 +205,7 @@ export const media: MediaItem[] = [
   {
     id: 'menu-main',
     image: menuMain,
-    alt: 'Main menu over a night street scene: the title Project Tactics, the campaign button, a greyed-out Defense entry marked Coming soon, Settings and Credits.',
+    alt: 'Main menu over a night street scene: the title Pointman Tactics, the campaign button, a greyed-out Defense entry marked Coming soon, Settings and Credits.',
     caption: 'The main menu. Defense missions are listed but not available yet.',
     category: 'menus',
     source: 'Main menu, demo progress',

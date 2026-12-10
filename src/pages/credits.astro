@@ -130,7 +130,7 @@ const website: Credit[] = [
     <div class="container prose">
       <h2 id="credits-notice">Notices</h2>
       <p>
-        {site.title} is a working title. All events, places, organisations and characters in the game are fictional. The
+        {site.isWorkingTitle ? `${site.title} is a working title. ` : ''}All events, places, organisations and characters in the game are fictional. The
         game is not affiliated with, or endorsed by, any police force, government agency or weapons manufacturer.
       </p>
       <p>

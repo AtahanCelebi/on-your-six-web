@@ -1,6 +1,6 @@
-# Project Tactics website
+# Pointman Tactics website
 
-Official site for the game (working title **Project Tactics**). Static Astro + TypeScript, no client framework, deployed to
+Official site for the game **Pointman Tactics** (final name since 2026-12-11; earlier working title Project Tactics). Static Astro + TypeScript, no client framework, deployed to
 GitHub Pages by `.github/workflows/deploy-website.yml`. Everything the site needs lives in this folder; the Godot project
 ignores it (`.gdignore`).
 

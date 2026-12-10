@@ -9,7 +9,7 @@ These are deliberately empty. The site shows "Not announced yet" or a visible no
 
 | Item | Where it is set | Current value | Shown as |
 |---|---|---|---|
-| Final game name | config `title`, `isWorkingTitle` | Project Tactics, working title | "Working title" next to the wordmark and in the press fact sheet |
+| Final game name | config `title`, `isWorkingTitle` | Pointman Tactics, final (decided by the developer 2026-12-11) | Wordmark, titles, press fact sheet; the "Working title" label is off |
 | Developer name | config `developer`, `developerNote` | Atahan Çelebi, individual developer (decided 2026-12-11) | Privacy policy ("provided by"), support/privacy contact block, press facts, home page structured data |
 | Contact email | config `contact.email` | the developer's public address (decided 2026-12-10) | Email link on privacy, support and press pages; Play listing contact |
 | Publisher, release date, price | press page fact sheet | null | "Not announced yet" |
