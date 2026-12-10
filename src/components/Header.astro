@@ -1,0 +1,267 @@
+---
+import Wordmark from './Wordmark.astro';
+import { site } from '~/config/site';
+import { ui } from '~/i18n';
+import { href, relativePath } from '~/lib/url';
+
+const t = ui();
+const current = relativePath(Astro.url.pathname);
+
+const items = [
+  { path: '', label: t.nav.home },
+  { path: 'gameplay/', label: t.nav.gameplay },
+  { path: 'media/', label: t.nav.media },
+  { path: 'development/', label: t.nav.development },
+  { path: 'press/', label: t.nav.press },
+];
+
+const isCurrent = (path: string): boolean => (path === '' ? current === '' : current.startsWith(path));
+---
+
+<header class="site-header">
+  <div class="container container--wide site-header__bar">
+    <a class="site-header__brand" href={href('')} aria-label={`${site.title}, home`}>
+      <Wordmark />
+      {site.isWorkingTitle && <span class="site-header__wt meta">{t.status.workingTitle}</span>}
+    </a>
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-open-label={t.nav.menuOpen}
+      data-close-label={t.nav.menuClose}
+    >
+      <span class="site-header__toggle-icon" aria-hidden="true"></span>
+      <span class="site-header__toggle-text">{t.nav.menuOpen}</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label={t.nav.label}>
+      <ul class="site-nav__list">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                class="site-nav__link"
+                href={href(item.path)}
+                aria-current={isCurrent(item.path) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Mobile menu: progressive enhancement. Without JS the links simply wrap under the wordmark.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const toggle = header?.querySelector<HTMLButtonElement>('.site-header__toggle');
+  const nav = header?.querySelector<HTMLElement>('#site-nav');
+  if (header && toggle && nav) {
+    header.classList.add('is-enhanced');
+    const label = toggle.querySelector<HTMLElement>('.site-header__toggle-text');
+    const setOpen = (open: boolean): void => {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-open', open);
+      if (label) label.textContent = (open ? toggle.dataset['closeLabel'] : toggle.dataset['openLabel']) ?? '';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    nav.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    const wide = window.matchMedia('(min-width: 48rem)');
+    wide.addEventListener('change', () => setOpen(false));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: rgb(11 14 18 / 0.94);
+    border-bottom: var(--border);
+  }
+
+  .site-header__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3) var(--sp-6);
+    min-height: var(--header-h);
+    padding-block: var(--sp-2);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: var(--sp-3);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .site-header__brand:hover {
+    color: inherit;
+  }
+
+  .site-header__wt {
+    padding-bottom: 0.15rem;
+    color: var(--c-steel);
+  }
+
+  .site-nav__list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-1);
+  }
+
+  .site-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--sp-3);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 500;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.04em;
+    color: var(--c-text-dim);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .site-nav__link:hover {
+    color: var(--c-text);
+  }
+
+  .site-nav__link[aria-current='page'] {
+    color: var(--c-text);
+  }
+
+  /* Current page: an amber tick under the label, like the selected operator ring in the game. */
+  .site-nav__link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: 0.45rem;
+    height: 2px;
+    background: var(--c-amber);
+  }
+
+  .site-header__toggle {
+    display: none;
+  }
+
+  /* ---------- Small screens: collapsible menu (only once the script has run) ---------- */
+  @media (max-width: 47.99rem) {
+    .site-header.is-enhanced .site-header__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0 var(--sp-3);
+      margin-right: calc(-1 * var(--sp-3));
+      background: none;
+      border: 0;
+      color: var(--c-text);
+      font-family: var(--font-display);
+      font-stretch: var(--stretch-meta);
+      font-weight: 600;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .site-header__toggle-icon,
+    .site-header__toggle-icon::before {
+      display: block;
+      width: 1.125rem;
+      height: 2px;
+      background: currentColor;
+      transition: transform var(--dur-base) var(--ease);
+    }
+
+    .site-header__toggle-icon {
+      position: relative;
+    }
+
+    .site-header__toggle-icon::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+    }
+
+    .site-header__toggle-icon {
+      transform: translateY(-3px);
+    }
+
+    .site-header.is-open .site-header__toggle-icon {
+      transform: translateY(0) rotate(45deg);
+    }
+
+    .site-header.is-open .site-header__toggle-icon::before {
+      transform: translateY(-6px) rotate(-90deg);
+    }
+
+    .site-header.is-enhanced .site-nav {
+      display: none;
+      flex-basis: 100%;
+      padding-bottom: var(--sp-4);
+    }
+
+    .site-header.is-enhanced.is-open .site-nav {
+      display: block;
+    }
+
+    .site-header.is-enhanced .site-nav__list {
+      flex-direction: column;
+      border-top: var(--border);
+    }
+
+    .site-header.is-enhanced .site-nav__link {
+      width: 100%;
+      min-height: 3rem;
+      padding-inline: 0;
+      font-size: var(--fs-md);
+      border-bottom: var(--border);
+    }
+
+    .site-header.is-enhanced .site-nav__link[aria-current='page']::after {
+      left: auto;
+      right: 0;
+      top: 50%;
+      bottom: auto;
+      width: 0.5rem;
+      height: 0.5rem;
+      transform: translateY(-50%);
+    }
+
+    .site-header:not(.is-enhanced) .site-nav__link {
+      padding-inline: var(--sp-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__toggle-icon,
+    .site-header__toggle-icon::before {
+      transition: none;
+    }
+  }
+</style>

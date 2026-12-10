@@ -1,0 +1,314 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import StatusBadge from '~/components/StatusBadge.astro';
+import Wordmark from '~/components/Wordmark.astro';
+import { Picture } from 'astro:assets';
+import { coreFeatures } from '~/data/features';
+import { media } from '~/data/media';
+import { site } from '~/config/site';
+import { ui } from '~/i18n';
+import { href } from '~/lib/url';
+import { fullSize, widthsFor } from '~/lib/images';
+
+const t = ui();
+const pressShots = ['plan-stack-and-breach', 'resolve-breached', 'hostage-taker', 'squad-stacked', 'cine-side', 'menu-campaign-map'];
+const shots = await Promise.all(
+  media
+    .filter((m) => pressShots.includes(m.id))
+    .map(async (m) => ({ item: m, full: await fullSize(m.image) })),
+);
+
+const facts: { term: string; value: string | null; note?: string | undefined }[] = [
+  { term: 'Title', value: site.title, note: site.isWorkingTitle ? 'Working title, not final' : undefined },
+  { term: 'Developer', value: site.developer },
+  { term: 'Publisher', value: null },
+  { term: 'Genre', value: 'Top-down tactical strategy, simultaneous turns' },
+  { term: 'Players', value: 'Single player, offline' },
+  { term: 'Target platforms', value: 'Android and iOS phones and tablets', note: 'Not yet tested on real devices' },
+  { term: 'Languages', value: 'English and Turkish interface; English voices with English or Turkish subtitles' },
+  { term: 'Release date', value: null },
+  { term: 'Price', value: null },
+  { term: 'Current build', value: `${site.build.version}, ${site.build.stage.toLowerCase()}` },
+  { term: 'Engine', value: 'Godot Engine' },
+];
+---
+
+<BaseLayout
+  title="Press kit"
+  description="Fact sheet, description, features and screenshots of the tactical SWAT game in development."
+>
+  <PageHeader title="Press kit" note="Fact sheet, description and screenshots">
+    <p>
+      The game is in development. Details that have not been decided, such as the final name, release date and price,
+      are marked as not announced rather than guessed.
+    </p>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="facts-title">
+    <div class="container press-grid">
+      <div>
+        <h2 id="facts-title" class="press-title">Fact sheet</h2>
+        <dl class="facts">
+          {
+            facts.map((f) => (
+              <div class="facts__row">
+                <dt>{f.term}</dt>
+                <dd>
+                  {f.value ?? <StatusBadge state="planned">{t.status.notAnnounced}</StatusBadge>}
+                  {f.note && <span class="meta facts__note">{f.note}</span>}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="press-copy">
+        <h2 class="press-title">Description</h2>
+        <h3 class="press-sub">Short</h3>
+        <p>{site.description}</p>
+        <h3 class="press-sub">Long</h3>
+        <p>
+          {site.title} is a top-down tactical game about a four-operator SWAT team. Each turn you plan every operator’s
+          route, the doors they open or kick, where they look and when they throw a flashbang. Then the turn plays out for
+          everyone at once: your squad and the armed suspects move, see and shoot in the same ticks.
+        </p>
+        <p>
+          Suspects follow the same rules and know only what they have seen or heard. Hostage takers react to noise and
+          gunfire, hostages panic, hide or run, and the last suspect standing may surrender. Missions are scored with up to
+          five stars, and the best result is kept on a campaign map of linked operations.
+        </p>
+        <p>
+          The game is being made for phones and tablets in landscape, with touch controls first. It is in early development;
+          one mission is playable.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pk-features-title">
+    <div class="container">
+      <h2 id="pk-features-title" class="press-title">Features in the current build</h2>
+      <FeatureList items={coreFeatures} headingLevel="h3" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pk-shots-title">
+    <div class="container container--wide">
+      <div class="press-head">
+        <h2 id="pk-shots-title" class="press-title">Screenshots</h2>
+        <p class="dim">
+          In-engine captures, 1920 to 2400 pixels wide, WebP. Open an image for the full-size file. More on the <a href={href('media/')}>media page</a>.
+        </p>
+        <p class="press-terms">
+          <strong>Usage terms:</strong>
+          {site.pressImageTerms ?? ' not published yet. Please do not use these images until terms are published here.'}
+        </p>
+      </div>
+      <ul class="pk-shots">
+        {
+          shots.map(({ item, full }) => (
+            <li class="pk-shot">
+              <a href={full} class="pk-shot__frame">
+                <Picture
+                  src={item.image}
+                  alt={item.alt}
+                  formats={['avif', 'webp']}
+                  fallbackFormat="webp"
+                  widths={widthsFor(item.image, 960)}
+                  sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="visually-hidden">(full-size WebP, {item.image.width} by {item.image.height} pixels)</span>
+              </a>
+              <p class="meta">{item.caption}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pk-logo-title">
+    <div class="container press-grid">
+      <div>
+        <h2 id="pk-logo-title" class="press-title">Logo and key art</h2>
+        <p class="dim press-para">
+          No logo or key art exists yet. Until the final name is chosen, the title is set in type as it appears on the game’s
+          main menu, shown here. A brief for key art has been written and the art will be added here when it is made.
+        </p>
+      </div>
+      <div class="pk-wordmark">
+        <Wordmark size="footer" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pk-contact-title">
+    <div class="container">
+      <h2 id="pk-contact-title" class="press-title">Contact</h2>
+      {
+        site.contact.email ? (
+          <p class="press-para">
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </p>
+        ) : (
+          <p class="dim press-para">
+            A press contact has not been published yet. It will appear here, and on the <a href={href('support/')}>support page</a>,
+            once it exists.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .press-title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+    margin-bottom: var(--sp-5);
+  }
+
+  .press-sub {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-md);
+    color: var(--c-text-dim);
+  }
+
+  .press-grid {
+    display: grid;
+    gap: var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .press-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .press-copy {
+    display: grid;
+    gap: var(--sp-3);
+    color: var(--c-text-dim);
+  }
+
+  .press-copy .press-title {
+    margin-bottom: 0;
+  }
+
+  .press-copy p {
+    max-width: var(--measure);
+  }
+
+  .press-para {
+    max-width: var(--measure);
+  }
+
+  .press-para a,
+  .press-head a {
+    color: var(--c-text);
+  }
+
+  .facts {
+    margin: 0;
+    border-bottom: var(--border);
+  }
+
+  .facts__row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--sp-4);
+    padding-block: var(--sp-3);
+    border-top: var(--border);
+  }
+
+  .facts dt {
+    font-family: var(--font-meta);
+    font-stretch: var(--stretch-meta);
+    font-weight: 500;
+    font-size: var(--fs-sm);
+    color: var(--c-steel);
+  }
+
+  .facts dd {
+    margin: 0;
+    display: grid;
+    gap: var(--sp-1);
+    justify-items: start;
+  }
+
+  .facts__note {
+    color: var(--c-text-dim);
+  }
+
+  .press-head {
+    display: grid;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-6);
+    max-width: 64ch;
+  }
+
+  .press-head .press-title {
+    margin-bottom: 0;
+  }
+
+  .press-terms {
+    padding-left: var(--sp-4);
+    border-left: 2px solid var(--c-amber);
+  }
+
+  .pk-shots {
+    list-style: none;
+    display: grid;
+    gap: var(--sp-6) var(--sp-5);
+  }
+
+  @media (min-width: 48rem) {
+    .pk-shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pk-shots {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pk-shot {
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+
+  .pk-shot__frame {
+    display: block;
+    border: var(--border);
+  }
+
+  .pk-shot__frame:hover {
+    border-color: var(--c-amber);
+  }
+
+  .pk-wordmark {
+    display: grid;
+    place-items: center;
+    min-height: 14rem;
+    border: var(--border);
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  @media (max-width: 30rem) {
+    .facts__row {
+      grid-template-columns: 1fr;
+      gap: var(--sp-1);
+    }
+  }
+</style>

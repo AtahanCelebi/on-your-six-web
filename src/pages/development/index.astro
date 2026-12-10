@@ -1,0 +1,218 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import PlatformList from '~/components/PlatformList.astro';
+import StatusBadge from '~/components/StatusBadge.astro';
+import { site } from '~/config/site';
+
+const entries = (await getCollection('updates', (e) => e.data.lang === 'en')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const updates = await Promise.all(entries.map(async (e) => ({ entry: e, Content: (await render(e)).Content })));
+
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** Next phases from docs/ROADMAP.md. No dates: none have been set. */
+const next = [
+  {
+    title: 'Test on real devices',
+    text: 'Play the current build on an Android phone and, once a Mac is available, build and test on iPhone and iPad.',
+  },
+  {
+    title: 'Build the other five missions',
+    text: 'Warehouse, Apartment, Extraction, Hostage Site and Office Complex have briefings but no levels yet.',
+  },
+  {
+    title: 'Defense mode',
+    text: 'Missions where the squad holds a position. The menu entry exists; the mode itself is not built.',
+  },
+  {
+    title: 'Polish before any release',
+    text: 'Performance measured on devices, layout on notched screens, the game’s final name and identity, store preparation.',
+  },
+];
+---
+
+<BaseLayout
+  title="Development"
+  description="Where the game stands: build status, platform checks and a log of what changed, taken from the project's own records."
+>
+  <PageHeader title="Development" note={`Build ${site.build.version}, ${site.build.stage.toLowerCase()}`}>
+    <p>
+      The game is in development and not finished. This page records what has changed and where it stands,
+      using only what the project’s own documentation shows. There is no release date.
+    </p>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="platforms-title">
+    <div class="container dev-grid">
+      <div class="dev-grid__lead">
+        <h2 id="platforms-title" class="dev-title">Platforms</h2>
+        <p class="dim">
+          Phones and tablets in landscape are the target, with touch controls designed first. The game is developed and
+          tested on Windows. It is not available on any store, and no platform is confirmed for release until it has been
+          tested on real hardware.
+        </p>
+      </div>
+      <PlatformList />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="log-title">
+    <div class="container">
+      <h2 id="log-title" class="dev-title">Development log</h2>
+      <ol class="log">
+        {
+          updates.map(({ entry, Content }) => (
+            <li class="log__item" id={entry.id}>
+              <article aria-labelledby={`${entry.id}-title`}>
+                <time class="meta log__date" datetime={entry.data.date.toISOString().slice(0, 10)}>
+                  {fmt.format(entry.data.date)}
+                </time>
+                <div class="log__body">
+                  <h3 id={`${entry.id}-title`} class="log__title">{entry.data.title}</h3>
+                  <p class="log__summary">{entry.data.summary}</p>
+                  <div class="prose log__text">
+                    <Content />
+                  </div>
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="container">
+      <h2 id="next-title" class="dev-title">What comes next</h2>
+      <p class="dim next__intro">In this order, without dates.</p>
+      <ol class="next">
+        {
+          next.map((n, i) => (
+            <li class="next__item">
+              <span class="meta next__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="next__title">{n.title}</h3>
+                <p class="dim">{n.text}</p>
+              </div>
+              <StatusBadge state="planned" class="next__status">Planned</StatusBadge>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dev-title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+  }
+
+  .dev-grid {
+    display: grid;
+    gap: var(--sp-6) var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .dev-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+    }
+  }
+
+  .dev-grid__lead {
+    display: grid;
+    gap: var(--sp-4);
+  }
+
+  .log {
+    list-style: none;
+    margin-top: var(--sp-6);
+  }
+
+  .log__item {
+    padding-block: var(--sp-6);
+    border-top: var(--border);
+  }
+
+  .log__item article {
+    display: grid;
+    gap: var(--sp-3) var(--sp-7);
+  }
+
+  @media (min-width: 64rem) {
+    .log__item article {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  .log__date {
+    color: var(--c-amber);
+    padding-top: 0.35rem;
+  }
+
+  .log__body {
+    display: grid;
+    gap: var(--sp-3);
+  }
+
+  .log__title {
+    font-size: var(--fs-lg);
+    line-height: 1.1;
+  }
+
+  .log__summary {
+    color: var(--c-text);
+    max-width: var(--measure);
+  }
+
+  .next__intro {
+    margin-top: var(--sp-3);
+  }
+
+  .next {
+    list-style: none;
+    margin-top: var(--sp-6);
+    border-bottom: var(--border);
+  }
+
+  .next__item {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--sp-2) var(--sp-4);
+    padding-block: var(--sp-5);
+    border-top: var(--border);
+  }
+
+  .next__n {
+    color: var(--c-steel);
+    padding-top: 0.3rem;
+  }
+
+  .next__title {
+    font-size: var(--fs-md);
+    margin-bottom: var(--sp-1);
+  }
+
+  :global(.next__status) {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  @media (min-width: 48rem) {
+    .next__item {
+      grid-template-columns: 2rem 1fr auto;
+    }
+
+    :global(.next__status) {
+      grid-column: 3;
+      grid-row: 1;
+      padding-top: 0.3rem;
+    }
+  }
+</style>

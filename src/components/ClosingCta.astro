@@ -1,0 +1,109 @@
+---
+import { Picture } from 'astro:assets';
+import Button from './Button.astro';
+import { backgrounds } from '~/data/media';
+import { ui } from '~/i18n';
+import { href } from '~/lib/url';
+import { widthsFor } from '~/lib/images';
+
+const t = ui();
+const bg = backgrounds.closing;
+---
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="closing__media">
+    <Picture
+      src={bg.image}
+      alt=""
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={widthsFor(bg.image)}
+      sizes="100vw"
+      loading="lazy"
+      decoding="async"
+      quality={70}
+    />
+  </div>
+  <div class="container container--wide closing__content">
+    <h2 id="closing-title" class="closing__title">Plan the entry. Control the squad. Bring everyone home.</h2>
+    <p class="closing__text">
+      Five stars go to a clean operation: every objective met and no operator lost. The game is still being built;
+      read how it plays and follow how it is coming along.
+    </p>
+    <div class="closing__actions">
+      <Button href={href('gameplay/')}>{t.actions.readGameplay}</Button>
+      <Button href={href('development/')} variant="secondary">{t.actions.developmentLog}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(7rem, 5rem + 10vw, 14rem);
+    border-top: var(--border);
+  }
+
+  .closing__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .closing__media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .closing__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 60%;
+  }
+
+  .closing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(11 14 18 / 0.95) 0%, rgb(11 14 18 / 0.75) 40%, rgb(11 14 18 / 0.15) 75%),
+      linear-gradient(180deg, rgb(11 14 18 / 1) 0%, rgb(11 14 18 / 0) 25%, rgb(11 14 18 / 0) 75%, rgb(11 14 18 / 1) 100%);
+  }
+
+  .closing__content {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-5);
+  }
+
+  .closing__title {
+    max-width: 14ch;
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-tight);
+    text-transform: uppercase;
+  }
+
+  .closing__text {
+    max-width: 46ch;
+    color: var(--c-text-dim);
+    font-size: var(--fs-md);
+    line-height: 1.5;
+  }
+
+  .closing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+
+  @media (max-width: 47.99rem) {
+    .closing::after {
+      background: linear-gradient(0deg, rgb(11 14 18 / 0.96) 0%, rgb(11 14 18 / 0.8) 60%, rgb(11 14 18 / 0.5) 100%);
+    }
+  }
+</style>

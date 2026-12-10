@@ -1,0 +1,353 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import StoryBlock from '~/components/StoryBlock.astro';
+import TurnLedger from '~/components/TurnLedger.astro';
+import ClosingCta from '~/components/ClosingCta.astro';
+import Lightbox from '~/components/Lightbox.astro';
+import { byId } from '~/data/media';
+import { difficulties, rules, squad } from '~/data/game';
+
+const costs = [
+  { action: 'Step to the next cell', cost: `${rules.stepCost}`, note: 'Eight directions, no corner cutting' },
+  { action: 'Open a door quietly', cost: `${rules.openDoorCost}`, note: 'Silent' },
+  { action: 'Kick a door', cost: `${rules.kickDoorCost}`, note: 'Loud; always opens, even when locked' },
+  { action: 'Set facing', cost: `${rules.facingCost}`, note: 'Where the operator looks and watches' },
+  { action: 'Throw a flashbang', cost: 'All left', note: 'Last order of the turn' },
+  { action: 'Throw a frag grenade', cost: 'All left', note: 'Last order of the turn' },
+  { action: 'Wait for ready', cost: 'Until stacked', note: 'Hold until the rest of the stack is in place' },
+];
+---
+
+<BaseLayout
+  title="Gameplay"
+  description="How a turn plays: plan routes, doors and facing for four SWAT operators, then both sides act at once, tick by tick."
+>
+  <PageHeader title="How a turn plays" note="Simultaneous turns, 1 m grid">
+    <p>
+      Every mission is a sequence of turns. You give each of your four operators their orders, the suspects make their own
+      plans, and then the turn plays out for everyone at the same time. Nothing moves while you think.
+    </p>
+    <p>
+      Earlier prototypes ran in real time with a pause button. The game is now turn-based by design: each action has a
+      cost, and the challenge is the plan, not your reflexes.
+    </p>
+  </PageHeader>
+
+  <section class="section costs" aria-labelledby="costs-title">
+    <div class="container costs__grid">
+      <div class="costs__text">
+        <h2 id="costs-title" class="costs__title">Ten points a turn</h2>
+        <p class="dim">
+          Each operator has {rules.pointsPerTurn} points to spend per turn and the mission has {rules.turnLimit} turns. One
+          point is one tick: the time it takes to take a single step. Points not spent mean the operator holds position and
+          watches the direction you set.
+        </p>
+      </div>
+      <table class="costs__table">
+        <caption class="visually-hidden">Action point costs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Points</th>
+            <th scope="col" class="costs__note-col">Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            costs.map((c) => (
+              <tr>
+                <th scope="row">{c.action}</th>
+                <td class="costs__cost">{c.cost}</td>
+                <td class="costs__note-col">{c.note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="container">
+    <StoryBlock id="routes" title="Pick an operator, draw a route" item={byId('plan-stack-and-breach')} data={`${rules.gridCellM} m cells, ${rules.stepCost} point per step`}>
+      <p>
+        Tap an operator or their card, then tap cells to lay a route. Each operator draws in their own colour, so four
+        plans can share a corridor and still be read at a glance.
+      </p>
+      <p>
+        Routes follow the grid: eight directions, never cutting a wall corner, never slipping diagonally through a doorway.
+        A route that runs into a door opens it on the way; tap the door again to kick it instead.
+      </p>
+      <p>
+        The order queue lists every operator’s orders in plain words, numbered in the order you gave them. When two
+        operators want the same cell in the same tick, the one you ordered first goes first.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="doors" title="Doors and the stack" item={byId('resolve-breached')} reverse data={`Open ${rules.openDoorCost} points, kick ${rules.kickDoorCost} point`}>
+      <p>
+        A door can be opened quietly or kicked in. Kicking is quicker and always works, but everyone nearby hears it.
+        Opening is silent and slower. Some outside doors are locked: a quiet attempt fails, costs the points, and the team
+        remembers the lock for the next plan.
+      </p>
+      <p>
+        The operator with the door order works it from the side, so the doorway stays clear. Teammates heading for the same
+        door hold back until it opens, then flow through one per tick in the order you gave them orders.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="loadout" title="Weapons and grenades" item={byId('plan-turn-one-overview')} data="Carbine or shotgun, chosen before turn 1">
+      <p>
+        Each card shows the operator’s weapon. Before the first turn, tap it to switch between a carbine and a shotgun;
+        after the first turn the choice is locked. The card also counts the flashbangs and the frag grenade left. How
+        many flashbangs you start with depends on the difficulty.
+      </p>
+      <p>
+        A throw is always the last order of an operator’s turn: it uses every point left. A flashbang stuns suspects near
+        where it lands and is the standard way into a room. A frag grenade is lethal to anyone in its radius.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="sight" title="What your operators can see" item={byId('hud-planning')} reverse data={`${rules.operatorFovDeg}° field of view, ${rules.sightRangeM} m range`}>
+      <p>
+        Every operator sees a forward cone of {rules.operatorFovDeg}°. Walls and closed doors block the view; furniture
+        blocks movement but not sight. Rooms nobody has seen stay dark, and suspects are only shown while one of your
+        operators can actually see them.
+      </p>
+      <p>
+        Firing is automatic: an operator who sees a suspect shoots. Standing still and facing the threat gives a better
+        chance to hit than firing on the move, so the facing you set at the end of a route is often the most important
+        order of the turn.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="execute" title="Play turn: both sides at once" item={byId('resolve-entry')} data="One tick = one point">
+      <p>
+        Press <strong>Play turn</strong> and the turn resolves tick by tick. In each tick both sides move, doors open,
+        grenades land, everyone checks what they can see, and anyone with a target fires. Two people can hit each other in
+        the same tick.
+      </p>
+      <p>
+        The order queue ticks off each order as it happens. When the turn ends you are back in planning with whatever the
+        turn left you: new rooms in view, a door that did not open, an operator down.
+      </p>
+    </StoryBlock>
+  </div>
+
+  <section class="section ledger-section" aria-labelledby="ledger-title">
+    <div class="container">
+      <h2 id="ledger-title" class="ledger-section__title">Turn 1 of Safe House, as planned</h2>
+      <p class="dim ledger-section__intro">
+        The opening turn the game uses for its own demo: the breacher kicks the front door and throws a flashbang, the
+        leader waits for the door and follows the flash, the other two run round to the back door.
+      </p>
+      <TurnLedger />
+    </div>
+  </section>
+
+  <div class="container">
+    <StoryBlock id="suspects" title="The other side" item={byId('cine-reverse')} reverse data="Kick heard about 8 m away, gunfire about 12 m">
+      <p>
+        Suspects are controlled by the computer under the same rules: the same grid, the same points, the same sight. They
+        plan without knowing your orders and act only on what they have seen or heard themselves.
+      </p>
+      <ul>
+        <li>Some hold an ambush position, some patrol a route, a hostage taker stays by his hostage.</li>
+        <li>Noise draws them: a kicked door or a gunshot sends them to investigate.</li>
+        <li>A suspect shot from behind is briefly suppressed and looks for cover out of the line of fire.</li>
+        <li>The last suspect standing may give up.</li>
+      </ul>
+    </StoryBlock>
+
+    <StoryBlock id="hostages" title="Hostages" item={byId('hostage-taker')} data={`${rules.hostageTakerTicks} ticks between the alarm and the shot`}>
+      <p>
+        Safe House holds two hostages. One is watched by a hostage taker: a kicked door, gunfire in the room or seeing the
+        team, and he shoots her {rules.hostageTakerTicks} ticks later. A flashbang stops him.
+      </p>
+      <p>
+        Hostages react on their own. They cower when shots come close, freeze when an operator is near, and one may run for
+        the exit. An operator standing next to a hostage, with no wall or closed door between them, rescues them.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="cinematic" title="The cinematic camera" item={byId('cine-shoulder')} reverse data="Can be turned off in settings">
+      <p>
+        Now and then a shot is replayed in slow motion from a low camera: over the shoulder, from the side, or looking back
+        at the shooter. It lasts a moment and then returns to the plan view.
+      </p>
+    </StoryBlock>
+
+    <StoryBlock id="debrief" title="Stars and the debrief" item={byId('menu-debrief')} data="5 stars for no losses">
+      <p>
+        A successful mission earns five stars with no operator lost, four with one lost, three with two and two with three
+        or more. Missing the optional objective costs a star, and a failed mission earns none.
+      </p>
+      <p>Your best result on each mission is saved for each difficulty:</p>
+      <ul>
+        {difficulties.map((d) => <li><strong>{d.name}.</strong> {d.summary}</li>)}
+      </ul>
+    </StoryBlock>
+  </div>
+
+  <section class="section squad" aria-labelledby="squad-title">
+    <div class="container">
+      <h2 id="squad-title" class="squad__title">The squad in mission 01</h2>
+      <ul class="squad__list">
+        {
+          squad.map((op) => (
+            <li class:list={['op', `op--${op.color}`]}>
+              <span class="op__ring" aria-hidden="true" />
+              <span class="op__name">{op.name}</span>
+              <span class="meta op__role">{op.role}, {op.weapon.toLowerCase()}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="meta squad__note">Default weapons as the mission starts. Any operator can switch before turn 1.</p>
+    </div>
+  </section>
+
+  <ClosingCta />
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  .costs__grid {
+    display: grid;
+    gap: var(--sp-6) var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .costs__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+
+  .costs__text {
+    display: grid;
+    gap: var(--sp-4);
+  }
+
+  .costs__title,
+  .ledger-section__title,
+  .squad__title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+  }
+
+  .costs__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  .costs__table th,
+  .costs__table td {
+    padding: var(--sp-3) var(--sp-4) var(--sp-3) 0;
+    border-bottom: var(--border);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .costs__table thead th {
+    font-family: var(--font-meta);
+    font-stretch: var(--stretch-meta);
+    font-weight: 500;
+    font-size: var(--fs-xs);
+    color: var(--c-steel);
+    border-bottom: var(--border-strong);
+  }
+
+  .costs__table tbody th {
+    font-weight: 500;
+    color: var(--c-text);
+  }
+
+  .costs__cost {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-amber);
+    white-space: nowrap;
+  }
+
+  .costs__note-col {
+    color: var(--c-text-dim);
+  }
+
+  @media (max-width: 40rem) {
+    .costs__note-col {
+      display: none;
+    }
+  }
+
+  .ledger-section {
+    border-top: var(--border);
+  }
+
+  .ledger-section__intro {
+    margin: var(--sp-4) 0 var(--sp-6);
+    max-width: 62ch;
+  }
+
+  .squad {
+    border-top: var(--border);
+  }
+
+  .squad__list {
+    list-style: none;
+    display: grid;
+    gap: 0 var(--sp-6);
+    margin-top: var(--sp-6);
+  }
+
+  @media (min-width: 48rem) {
+    .squad__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .squad__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .op {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--sp-1) var(--sp-3);
+    align-items: center;
+    padding: var(--sp-4) 0;
+    border-top: 2px solid var(--op);
+  }
+
+  .op--blue { --op: var(--c-op-blue); }
+  .op--green { --op: var(--c-op-green); }
+  .op--yellow { --op: var(--c-op-yellow); }
+  .op--purple { --op: var(--c-op-purple); }
+
+  .op__ring {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--op);
+    border-radius: 50%;
+  }
+
+  .op__name {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-md);
+  }
+
+  .op__role {
+    grid-column: 2;
+  }
+
+  .squad__note {
+    margin-top: var(--sp-4);
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+/**
+ * Section heading: a condensed display title and an optional short intro (default slot).
+ * `note` is an optional piece of real game data shown on the right rule (for example "Mission 01, turn 1"),
+ * never a decorative label.
+ */
+interface Props {
+  title: string;
+  id?: string;
+  level?: 'h1' | 'h2';
+  note?: string;
+  class?: string;
+}
+const { title, id, level = 'h2', note, class: className } = Astro.props;
+const Tag = level;
+---
+
+<div class:list={['sh', className]}>
+  <div class="sh__rule">
+    <Tag id={id} class:list={['sh__title', `sh__title--${level}`]}>{title}</Tag>
+    {note && <p class="meta sh__note">{note}</p>}
+  </div>
+  {Astro.slots.has('default') && (
+    <div class="sh__intro">
+      <slot />
+    </div>
+  )}
+</div>
+
+<style>
+  .sh {
+    display: grid;
+    gap: var(--sp-5);
+    margin-bottom: var(--sp-7);
+  }
+
+  .sh__rule {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-6);
+  }
+
+  .sh__title {
+    max-width: 18ch;
+    color: var(--c-text);
+  }
+
+  .sh__title--h2 {
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-tight);
+  }
+
+  .sh__title--h1 {
+    font-size: clamp(3rem, 1.8rem + 5.4vw, 6.5rem);
+    line-height: var(--lh-tight);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    max-width: 14ch;
+  }
+
+  .sh__note {
+    color: var(--c-steel);
+  }
+
+  .sh__intro {
+    max-width: 60ch;
+    color: var(--c-text-dim);
+    font-size: var(--fs-md);
+    line-height: 1.5;
+  }
+
+  .sh__intro :global(p + p) {
+    margin-top: var(--sp-3);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/** Platform status from docs/RELEASE_READINESS.md. Nothing is listed as available. */
+import StatusBadge from './StatusBadge.astro';
+import { platforms } from '~/data/game';
+import { ui } from '~/i18n';
+
+const t = ui();
+const label = {
+  'in-development': t.status.inDevelopment,
+  'build-only': t.status.buildOnly,
+  planned: t.status.planned,
+} as const;
+---
+
+<dl class="platforms">
+  {
+    platforms.map((p) => (
+      <div class="platform">
+        <dt class="platform__name">{p.name}</dt>
+        <dd class="platform__state">
+          <StatusBadge state={p.state}>{label[p.state]}</StatusBadge>
+        </dd>
+        <dd class="platform__detail">{p.detail}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .platforms {
+    margin: 0;
+    display: grid;
+    border-bottom: var(--border);
+  }
+
+  .platform {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--sp-1) var(--sp-4);
+    padding: var(--sp-4) 0;
+    border-top: var(--border);
+  }
+
+  .platform__name {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-md);
+  }
+
+  .platform dd {
+    margin: 0;
+  }
+
+  .platform__state {
+    padding-top: 0.3rem;
+  }
+
+  .platform__detail {
+    grid-column: 2;
+    font-size: var(--fs-sm);
+    color: var(--c-text-dim);
+    max-width: 52ch;
+  }
+</style>

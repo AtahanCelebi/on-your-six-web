@@ -1,0 +1,205 @@
+---
+/**
+ * Home hero: the game's own main-menu night street (rendered without the menu) as a <picture>,
+ * so base-path hashing and AVIF/WebP both apply. No text is baked into the image.
+ */
+import { Picture } from 'astro:assets';
+import Button from './Button.astro';
+import StatusBadge from './StatusBadge.astro';
+import { backgrounds } from '~/data/media';
+import { site } from '~/config/site';
+import { ui } from '~/i18n';
+import { href } from '~/lib/url';
+import { widthsFor } from '~/lib/images';
+
+const t = ui();
+const bg = backgrounds.hero;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__media">
+    <Picture
+      src={bg.image}
+      alt={bg.alt}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={widthsFor(bg.image)}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      quality={72}
+    />
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="container container--wide hero__content">
+    <div class="hero__status">
+      <StatusBadge state="in-development">{t.status.inDevelopment}</StatusBadge>
+      {site.isWorkingTitle && <span class="meta hero__wt">{t.status.workingTitle}</span>}
+    </div>
+
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__title-small">{site.wordmark.small}</span>{' '}
+      <span class="hero__title-large">{site.wordmark.large}</span>
+    </h1>
+    <p class="hero__tagline">{site.tagline}</p>
+
+    <p class="hero__lede">
+      Plan every step of a four-operator SWAT team on a one-metre grid, then press Play turn. Your squad and the
+      suspects act at the same moment, tick by tick, and every route, door and flashbang you chose plays out.
+    </p>
+
+    <div class="hero__actions">
+      <Button href={href('gameplay/')}>{t.actions.exploreGameplay}</Button>
+      <Button href={href('media/')} variant="secondary">{t.actions.viewMedia}</Button>
+    </div>
+  </div>
+
+  <p class="hero__credit meta container container--wide">In-engine frame from the game’s main menu scene.</p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: min(56rem, calc(100svh - var(--header-h)));
+    padding-block: clamp(6rem, 14vh, 10rem) clamp(3rem, 8vh, 5rem);
+    overflow: hidden;
+    background: var(--c-night);
+  }
+
+  .hero__media,
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero__media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The squad stands right of centre: keep them in frame as the viewport narrows. */
+    object-position: 62% 50%;
+  }
+
+  .hero__shade {
+    background:
+      linear-gradient(90deg, rgb(11 14 18 / 0.92) 0%, rgb(11 14 18 / 0.72) 34%, rgb(11 14 18 / 0.08) 66%, rgb(11 14 18 / 0) 100%),
+      linear-gradient(0deg, rgb(11 14 18 / 1) 0%, rgb(11 14 18 / 0) 32%);
+  }
+
+  .hero__content {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-5);
+  }
+
+  .hero__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+  }
+
+  .hero__wt {
+    color: var(--c-text-dim);
+  }
+
+  .hero__title {
+    display: grid;
+    margin-top: var(--sp-2);
+    text-transform: uppercase;
+    line-height: 0.84;
+  }
+
+  .hero__title-small {
+    color: var(--c-amber);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: clamp(1rem, 0.7rem + 1.2vw, 1.75rem);
+    letter-spacing: 0.42em;
+    margin-bottom: 0.35em;
+    margin-left: 0.08em;
+  }
+
+  .hero__title-large {
+    font-stretch: 78%;
+    font-weight: 800;
+    font-size: var(--fs-hero);
+    letter-spacing: 0.02em;
+    color: var(--c-text);
+  }
+
+  .hero__tagline {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 500;
+    font-size: var(--fs-md);
+    letter-spacing: 0.04em;
+    color: var(--c-text-dim);
+  }
+
+  .hero__lede {
+    max-width: 46ch;
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--c-text);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-top: var(--sp-2);
+  }
+
+  .hero__credit {
+    position: absolute;
+    right: 0;
+    bottom: var(--sp-4);
+    width: auto;
+    text-align: right;
+    color: rgb(163 174 187 / 0.75);
+    font-size: var(--fs-2xs);
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero {
+      align-items: end;
+      padding-top: 14rem;
+    }
+
+    .hero__media :global(img) {
+      object-position: 64% 50%;
+    }
+
+    .hero__shade {
+      background:
+        linear-gradient(0deg, rgb(11 14 18 / 1) 0%, rgb(11 14 18 / 0.88) 48%, rgb(11 14 18 / 0.15) 78%, rgb(11 14 18 / 0.35) 100%);
+    }
+
+    .hero__credit {
+      position: static;
+      text-align: left;
+      margin-top: var(--sp-6);
+    }
+
+    .hero__actions {
+      width: 100%;
+    }
+
+    .hero__actions :global(.btn) {
+      flex: 1 1 12rem;
+    }
+  }
+</style>

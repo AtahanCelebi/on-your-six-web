@@ -1,0 +1,61 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Button from '~/components/Button.astro';
+import { href } from '~/lib/url';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
+  <section class="nf">
+    <div class="container nf__inner">
+      <p class="meta nf__code">404</p>
+      <h1 class="nf__title">Room is empty</h1>
+      <p class="dim nf__text">
+        There is nothing at this address. The page may have moved, or the link may be wrong.
+      </p>
+      <div class="nf__actions">
+        <Button href={href('')} variant="primary">Go to the home page</Button>
+        <Button href={href('media/')} variant="secondary">See the screenshots</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    align-items: center;
+    min-height: 70vh;
+    padding-block: var(--sp-9);
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .nf__inner {
+    display: grid;
+    gap: var(--sp-4);
+    justify-items: start;
+  }
+
+  .nf__code {
+    color: var(--c-amber);
+  }
+
+  .nf__title {
+    font-size: clamp(3rem, 2rem + 5vw, 6rem);
+    line-height: var(--lh-tight);
+    text-transform: uppercase;
+  }
+
+  .nf__text {
+    max-width: 44ch;
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-top: var(--sp-3);
+  }
+</style>

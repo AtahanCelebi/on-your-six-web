@@ -1,0 +1,193 @@
+---
+/**
+ * Credits and licences. Source: docs/ASSET_LICENSES.md (2026-12-10). Lists only what ships in the
+ * Android/iOS exports: Kevin Iglesias and Quaternius packs are excluded by export_presets.cfg and are
+ * not listed. Update this page whenever an asset is added to or removed from that register.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import { site } from '~/config/site';
+
+interface Credit {
+  work: string;
+  by: string;
+  use: string;
+  licence: string;
+  url?: string;
+}
+
+const game: Credit[] = [
+  {
+    work: 'Godot Engine',
+    by: 'Juan Linietsky, Ariel Manzur and the Godot contributors',
+    use: 'Game engine',
+    licence: 'MIT licence. Godot also includes third-party components under their own licences.',
+    url: 'https://godotengine.org/license/',
+  },
+  {
+    work: 'Characters and animations',
+    by: 'Adobe Mixamo',
+    use: 'Operator, suspect and hostage models; movement, rifle and hostage animations',
+    licence: 'Used under the Adobe Mixamo terms, which allow use in games.',
+    url: 'https://www.mixamo.com',
+  },
+  {
+    work: 'Furniture Kit',
+    by: 'Kenney',
+    use: 'Furniture in the levels',
+    licence: 'CC0 1.0 (public domain). Credit not required; given with thanks.',
+    url: 'https://kenney.nl/assets/furniture-kit',
+  },
+  {
+    work: 'The Free Firearm Sound Library',
+    by: 'Ben Jaszczak and team, shared on OpenGameArt',
+    use: 'Rifle shots',
+    licence: 'CC0 1.0 (public domain). Credit not required; given with thanks.',
+    url: 'https://opengameart.org/content/the-free-firearm-sound-library',
+  },
+  {
+    work: 'Voices, music and sound effects',
+    by: 'Created for this game with ElevenLabs',
+    use: 'Radio lines, suspect and hostage voices, all music, most sound effects',
+    licence: 'Generated under an ElevenLabs paid plan. The voices are designed, not cloned from any real person.',
+    url: 'https://elevenlabs.io',
+  },
+];
+
+const website: Credit[] = [
+  {
+    work: 'Astro',
+    by: 'The Astro Technology Company and contributors',
+    use: 'Site generator',
+    licence: 'MIT licence',
+    url: 'https://astro.build',
+  },
+  {
+    work: 'Saira',
+    by: 'The Saira Project Authors (Omnibus-Type)',
+    use: 'Headings and labels on this site',
+    licence: 'SIL Open Font License 1.1',
+    url: 'https://github.com/Omnibus-Type/Saira',
+  },
+  {
+    work: 'IBM Plex Sans',
+    by: 'IBM Corp.',
+    use: 'Body text on this site',
+    licence: 'SIL Open Font License 1.1',
+    url: 'https://github.com/IBM/plex',
+  },
+];
+---
+
+<BaseLayout
+  title="Credits and licences"
+  description={`The engine, assets and tools used to make ${site.title} and this website, with their licences.`}
+>
+  <PageHeader title="Credits" note="Engine, assets and licences">
+    <p>
+      The game is built in Godot. Level geometry, surface materials, armour and equipment details, the interface and the app
+      icon are made for the project. The work below comes from others, and we thank them for it.
+    </p>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="credits-game">
+    <div class="container">
+      <h2 id="credits-game" class="credits-title">In the game</h2>
+      <ul class="credits">
+        {
+          game.map((c) => (
+            <li class="credit">
+              <h3 class="credit__work">{c.url ? <a href={c.url} rel="noopener">{c.work}</a> : c.work}</h3>
+              <p class="credit__by">{c.by}</p>
+              <p class="meta credit__use">{c.use}</p>
+              <p class="credit__licence">{c.licence}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="credits-site">
+    <div class="container">
+      <h2 id="credits-site" class="credits-title">On this website</h2>
+      <ul class="credits">
+        {
+          website.map((c) => (
+            <li class="credit">
+              <h3 class="credit__work">{c.url ? <a href={c.url} rel="noopener">{c.work}</a> : c.work}</h3>
+              <p class="credit__by">{c.by}</p>
+              <p class="meta credit__use">{c.use}</p>
+              <p class="credit__licence">{c.licence}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="credits-notice">
+    <div class="container prose">
+      <h2 id="credits-notice">Notices</h2>
+      <p>
+        {site.title} is a working title. All events, places, organisations and characters in the game are fictional. The
+        game is not affiliated with, or endorsed by, any police force, government agency or weapons manufacturer.
+      </p>
+      <p>
+        Screenshots on this site are captured from the game in development and may not reflect the final product. Each
+        licence is linked above.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .credits-title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+    margin-bottom: var(--sp-6);
+  }
+
+  .credits {
+    list-style: none;
+    display: grid;
+    gap: 0 var(--sp-7);
+    border-bottom: var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    .credits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .credit {
+    display: grid;
+    gap: var(--sp-1);
+    align-content: start;
+    padding-block: var(--sp-5);
+    border-top: var(--border);
+  }
+
+  .credit__work {
+    font-size: var(--fs-md);
+  }
+
+  .credit__work a {
+    color: var(--c-text);
+  }
+
+  .credit__by {
+    color: var(--c-text);
+  }
+
+  .credit__use {
+    color: var(--c-amber);
+  }
+
+  .credit__licence {
+    color: var(--c-text-dim);
+    font-size: var(--fs-sm);
+    max-width: var(--measure);
+  }
+</style>

@@ -1,0 +1,401 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Hero from '~/components/Hero.astro';
+import SectionHeading from '~/components/SectionHeading.astro';
+import TurnLedger from '~/components/TurnLedger.astro';
+import Shot from '~/components/Shot.astro';
+import FeatureList from '~/components/FeatureList.astro';
+import MissionList from '~/components/MissionList.astro';
+import PlatformList from '~/components/PlatformList.astro';
+import ClosingCta from '~/components/ClosingCta.astro';
+import Lightbox from '~/components/Lightbox.astro';
+import Button from '~/components/Button.astro';
+import { coreFeatures } from '~/data/features';
+import { byId } from '~/data/media';
+import { campaign, rules, starTable } from '~/data/game';
+import { site } from '~/config/site';
+import { ui } from '~/i18n';
+import { absolute, href } from '~/lib/url';
+
+const t = ui();
+
+const loop = [
+  {
+    step: 'Plan',
+    text: `Queue orders for each operator: steps, doors, facing, a flashbang. Every action costs points from a budget of ${rules.pointsPerTurn} per turn.`,
+  },
+  {
+    step: 'Execute',
+    text: 'Press Play turn. Your squad and the suspects act at the same moment, one tick at a time, and anyone who can see a target fires.',
+  },
+  {
+    step: 'Adapt',
+    text: 'Read what happened: who was seen, what was heard, who went down. The suspects react to noise and fire. Plan the next turn from there.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: site.title,
+  alternateName: site.isWorkingTitle ? `${site.title} (working title)` : undefined,
+  description: site.description,
+  genre: ['Tactics', 'Strategy', 'Turn-based'],
+  playMode: 'SinglePlayer',
+  inLanguage: 'en',
+  url: absolute('', Astro.site),
+  image: absolute('og-default.jpg', Astro.site),
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <Hero />
+
+  <section class="section loop" aria-labelledby="loop-title">
+    <div class="container">
+      <SectionHeading id="loop-title" title="Plan. Execute. Adapt." note={`${rules.pointsPerTurn} points per operator per turn`}>
+        <p>
+          The clock only moves when you press Play turn. There is no race against reflexes: the challenge is choosing
+          the right route, the right door and the right moment, then living with the result.
+        </p>
+      </SectionHeading>
+
+      <ol class="loop__steps">
+        {
+          loop.map((l, i) => (
+            <li class="loop__step">
+              <span class="loop__index meta" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="loop__name">{l.step}</h3>
+              <p class="loop__text">{l.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="container loop__ledger">
+      <div class="loop__ledger-intro">
+        <h3 class="loop__ledger-title">One turn, ten points</h3>
+        <p class="dim">
+          This is the opening turn of the Safe House mission as the game plans it: the breacher kicks the front door and
+          throws a flashbang, the leader waits for the door, the other pair runs round to the back. Each block is points
+          spent; one point is one tick, the time of a single step.
+        </p>
+      </div>
+      <TurnLedger />
+      <p class="meta loop__ledger-note">
+        Budgets as planned. When the turn plays, holds such as “pass when the door opens” shift when an action happens.
+      </p>
+    </div>
+
+    <div class="container container--wide loop__shots">
+      <Shot item={byId('plan-stack-and-breach')} sizes="(min-width: 64rem) 45vw, 100vw" group="home" />
+      <Shot item={byId('resolve-breached')} sizes="(min-width: 64rem) 45vw, 100vw" group="home" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="features-title">
+    <div class="container">
+      <SectionHeading id="features-title" title="What you control">
+        <p>Everything below is in the current build and plays in the first mission.</p>
+      </SectionHeading>
+      <FeatureList items={coreFeatures.slice(0, 4)} />
+    </div>
+    <div class="container container--wide features__break">
+      <Shot
+        item={byId('hostage-taker')}
+        sizes="(min-width: 90rem) 1440px, 100vw"
+        group="home"
+        aspect="21 / 9"
+        class="features__wide"
+      />
+    </div>
+    <div class="container">
+      <FeatureList items={coreFeatures.slice(4)} />
+    </div>
+  </section>
+
+  <section class="section gallery-preview" aria-labelledby="gallery-title">
+    <div class="container container--wide">
+      <SectionHeading id="gallery-title" title="From the game" note="In-engine captures, build 0.1.0">
+        <p>Unedited frames from the Godot build: planning, resolution, the cinematic camera and the campaign screens.</p>
+      </SectionHeading>
+      <div class="mosaic">
+        <Shot item={byId('cine-side')} sizes="(min-width: 64rem) 60vw, 100vw" group="home" class="mosaic__a" aspect="16 / 9" />
+        <Shot item={byId('plan-flashbang-throw')} sizes="(min-width: 64rem) 35vw, 100vw" group="home" class="mosaic__b" aspect="16 / 9" />
+        <Shot item={byId('intro-arrival')} sizes="(min-width: 64rem) 35vw, 100vw" group="home" class="mosaic__c" aspect="16 / 9" />
+      </div>
+      <div class="gallery-preview__more">
+        <Button href={href('media/')} variant="secondary">{t.actions.seeAllMedia}</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section campaign" aria-labelledby="campaign-title">
+    <div class="container container--wide campaign__grid">
+      <div class="campaign__lead">
+        <SectionHeading id="campaign-title" title={`Campaign: ${campaign.title}`}>
+          <p>
+            {campaign.summary} Missions open one after another on a city map; a special operation opens for players who have
+            earned enough stars. Your best result on each mission is kept, per difficulty.
+          </p>
+        </SectionHeading>
+        <Shot item={byId('menu-campaign-map')} sizes="(min-width: 64rem) 50vw, 100vw" group="home" />
+        <table class="stars">
+          <caption class="meta">Stars per mission</caption>
+          <tbody>
+            {
+              starTable.map((s) => (
+                <tr>
+                  <th scope="row">{s.result}</th>
+                  <td>
+                    <span class="stars__glyphs" aria-hidden="true">
+                      {'★'.repeat(s.stars)}
+                      <span class="stars__off">{'★'.repeat(5 - s.stars)}</span>
+                    </span>
+                    <span class="visually-hidden">{s.stars} of 5 stars</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="meta">Missing the optional objective costs one star.</p>
+      </div>
+      <div class="campaign__missions">
+        <p class="campaign__honest">
+          Only the first mission is playable today. The other five have their place on the map, a briefing and objectives,
+          but their levels are still to be built.
+        </p>
+        <MissionList />
+      </div>
+    </div>
+  </section>
+
+  <section class="section status" aria-labelledby="status-title">
+    <div class="container status__grid">
+      <SectionHeading id="status-title" title="In development" note={`Build ${site.build.version}, ${site.build.stage.toLowerCase()}`}>
+        <p>
+          The game is being made for phones and tablets in landscape, with touch controls first. There is no release date
+          and it is not available on any store.
+        </p>
+        <p>
+          A defense mode, where the squad holds a position against waves, is planned. It appears in the main menu as
+          “coming soon” and is not playable.
+        </p>
+      </SectionHeading>
+      <div>
+        <PlatformList />
+        <p class="status__more">
+          <a href={href('development/')}>Read the development log</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <ClosingCta />
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  /* ---------- Loop ---------- */
+  .loop__steps {
+    list-style: none;
+    display: grid;
+    gap: var(--sp-5) var(--sp-6);
+    counter-reset: step;
+  }
+
+  @media (min-width: 48rem) {
+    .loop__steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .loop__step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--sp-2) var(--sp-3);
+    align-content: start;
+    padding-top: var(--sp-4);
+    border-top: 2px solid var(--c-amber);
+  }
+
+  .loop__index {
+    color: var(--c-amber);
+    padding-top: 0.45rem;
+  }
+
+  .loop__name {
+    font-size: var(--fs-xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .loop__text {
+    grid-column: 2;
+    color: var(--c-text-dim);
+  }
+
+  .loop__ledger {
+    margin-top: var(--section-y);
+  }
+
+  .loop__ledger-intro {
+    display: grid;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-6);
+    max-width: 64ch;
+  }
+
+  .loop__ledger-title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .loop__ledger-note {
+    margin-top: var(--sp-3);
+  }
+
+  .loop__shots {
+    display: grid;
+    gap: var(--sp-6);
+    margin-top: var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .loop__shots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Features ---------- */
+  .features__break {
+    margin-block: var(--sp-6) var(--sp-7);
+  }
+
+  /* ---------- Gallery preview ---------- */
+  .mosaic {
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  @media (min-width: 64rem) {
+    .mosaic {
+      grid-template-columns: 1.7fr 1fr;
+      grid-template-areas:
+        'a b'
+        'a c';
+      align-items: start;
+    }
+
+    :global(.mosaic__a) {
+      grid-area: a;
+    }
+
+    :global(.mosaic__b) {
+      grid-area: b;
+    }
+
+    :global(.mosaic__c) {
+      grid-area: c;
+    }
+  }
+
+  .gallery-preview__more {
+    margin-top: var(--sp-6);
+  }
+
+  /* ---------- Campaign ---------- */
+  .campaign__grid {
+    display: grid;
+    gap: var(--sp-8) var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .campaign__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .campaign__missions {
+      padding-top: calc(var(--fs-2xl) * 2.2);
+    }
+  }
+
+  .campaign__lead {
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  .campaign__lead :global(.sh) {
+    margin-bottom: var(--sp-2);
+  }
+
+  .campaign__honest {
+    margin-bottom: var(--sp-5);
+    padding-left: var(--sp-4);
+    border-left: 2px solid var(--c-amber);
+    color: var(--c-text);
+    max-width: 52ch;
+  }
+
+  .stars {
+    width: 100%;
+    max-width: 32rem;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+  }
+
+  .stars caption {
+    text-align: left;
+    padding-bottom: var(--sp-2);
+  }
+
+  .stars th,
+  .stars td {
+    padding: var(--sp-2) 0;
+    border-top: var(--border);
+    text-align: left;
+    font-weight: 400;
+    color: var(--c-text-dim);
+  }
+
+  .stars td {
+    text-align: right;
+  }
+
+  .stars__glyphs {
+    color: var(--c-amber);
+    letter-spacing: 0.15em;
+    white-space: nowrap;
+  }
+
+  .stars__off {
+    color: var(--c-line-strong);
+  }
+
+  /* ---------- Status ---------- */
+  .status__grid {
+    display: grid;
+    gap: var(--sp-6) var(--sp-8);
+  }
+
+  @media (min-width: 64rem) {
+    .status__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .status__more {
+    margin-top: var(--sp-5);
+  }
+
+  .status__more a {
+    color: var(--c-text);
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/**
+ * Development status indicator. The marker shape carries the meaning, not only the colour:
+ *  - in-build:       filled square  (exists in the current build)
+ *  - in-development: half square    (being built)
+ *  - build-only:     half square    (internal test builds)
+ *  - planned:        outline square (not started / not available)
+ */
+interface Props {
+  state: 'in-build' | 'in-development' | 'build-only' | 'planned';
+  class?: string;
+}
+const { state, class: className } = Astro.props;
+---
+
+<span class:list={['status', `status--${state}`, className]}>
+  <span class="status__mark" aria-hidden="true"></span>
+  <span class="status__text"><slot /></span>
+</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--font-meta);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    color: var(--c-text);
+    white-space: nowrap;
+  }
+
+  .status__mark {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 1.5px solid currentColor;
+  }
+
+  .status--in-build {
+    color: var(--c-olive);
+  }
+
+  .status--in-build .status__mark {
+    background: currentColor;
+  }
+
+  .status--in-development,
+  .status--build-only {
+    color: var(--c-amber);
+  }
+
+  .status--in-development .status__mark,
+  .status--build-only .status__mark {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+
+  .status--planned {
+    color: var(--c-steel);
+  }
+</style>

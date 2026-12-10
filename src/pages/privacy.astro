@@ -1,0 +1,197 @@
+---
+/**
+ * Privacy policy for the game (all builds) and this website. Every statement is checked against the
+ * Godot project (2026-12-10): no networking code in scripts/ or scenes/, no permissions in export_presets.cfg,
+ * only user://progress.json (+ .bak/.tmp) and user://settings.cfg are written. Re-check these facts whenever
+ * an SDK, ads, analytics, accounts, cloud saves or online features are added, and update this page first.
+ * "Support requests" must list every field of components/SupportForm.astro and the backend that receives it
+ * (site.supportForm.processor); change them together.
+ * Reviewed by: nobody yet; have it checked before a store submission.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import ContactBlock from '~/components/ContactBlock.astro';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const updated = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(site.privacyUpdated),
+);
+const who = site.developer ?? `the developer of ${site.title}`;
+const form = site.supportForm;
+const hasForm = form.endpoint !== null;
+const channels = hasForm ? (site.contact.email ? 'through the support form or by email' : 'through the support form') : 'by email';
+---
+
+<BaseLayout
+  title="Privacy policy"
+  description={`How ${site.title} and this website handle personal data: the game collects none and works offline; the website sets no cookies and runs no analytics.`}
+>
+  <PageHeader title="Privacy policy" note={`Last updated ${updated}`}>
+    <p>
+      In short: the game does not collect, send or share any personal data. It works offline and keeps your progress and
+      settings only on your own device. This website sets no cookies and runs no analytics. If you ask us for support, we
+      use what you send only to answer you.
+    </p>
+  </PageHeader>
+
+  <section class="section">
+    <div class="container legal">
+      <div class="prose">
+        <h2>Who this policy is from</h2>
+        <p>
+          This policy covers the game published under the working title <strong>{site.title}</strong>, on every platform it
+          is released on, and this website. It is provided by {who}.
+          {!site.developer && ' The developer name and a contact address will be added here before the game is offered on any store.'}
+        </p>
+
+        <h2>The game</h2>
+        <h3>What the game does not do</h3>
+        <ul>
+          <li>It does not collect, store on a server, sell or share personal data.</li>
+          <li>It has no user accounts and no sign-in.</li>
+          <li>It contains no advertising, no analytics, no tracking and no third-party data-collecting code (SDKs).</li>
+          <li>It has no in-app purchases.</li>
+          <li>
+            It has no online features and contains no networking code: it never connects to the internet, and everything
+            works offline.
+          </li>
+          <li>
+            It does not ask for access to your camera, microphone, location, contacts, photos or files, and does not read
+            any device identifier.
+          </li>
+        </ul>
+
+        <h3>What the game stores on your device</h3>
+        <p>To let you continue where you left off, the game saves two small files in its own private app storage:</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Contents</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Campaign progress</td>
+              <td>
+                Which missions you completed, best stars, best score, losses and turns, and number of attempts, per difficulty.
+                A backup copy of the previous save is kept to protect against corruption.
+              </td>
+            </tr>
+            <tr>
+              <td>Settings</td>
+              <td>
+                Volume levels, subtitles, reduce motion, cinematic camera and blood effect switches, language and difficulty.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          These files contain no name, email address, location or other information that identifies you, and the game never
+          sends them anywhere. On a computer, the game engine may also write technical log files to the same local folder;
+          they stay on your computer.
+        </p>
+
+        <h3>Deleting your data</h3>
+        <p>
+          You can erase your campaign progress at any time in the game under Settings, Reset progress. Uninstalling the game,
+          or clearing its app data in your device settings, deletes both files.
+        </p>
+
+        <h3>App stores and device backups</h3>
+        <p>
+          If you download the game from an app store such as the Apple App Store or Google Play, that store processes data
+          about your purchase and download under its own privacy policy, which we do not control. Depending on your device
+          settings, a store may also share crash reports or anonymous usage statistics with developers. If we receive such
+          reports, we use them only to find and fix problems, and we do not combine them with other data. Your device may
+          include app data in its own backups (for example iCloud or Android backups) under your platform provider’s terms.
+        </p>
+
+        <h3>Children</h3>
+        <p>
+          The game shows armed police operations and is not directed at children. It collects no personal data from anyone,
+          including children.
+        </p>
+
+        <h2>This website</h2>
+        <ul>
+          <li>It sets no cookies and uses no local storage.</li>
+          <li>It has no analytics, no advertising, no tracking pixels and no social media plugins.</li>
+          <li>
+            Fonts and images are served from this website itself; no request is made to third-party services{hasForm &&
+              ' unless you send the support form'}.
+          </li>
+        </ul>
+        <p>
+          The site is hosted on GitHub Pages. Like any web host, GitHub receives technical data when you visit, such as your
+          IP address and browser information, and may keep it in server logs for security and operation. We do not have
+          access to these logs. See the{' '}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>.
+        </p>
+
+        <h2 id="support-requests">Support requests</h2>
+        <p>
+          When you contact us {channels}, we receive what you send us.{hasForm && ' The support form asks for:'}
+        </p>
+        {
+          hasForm && (
+            <ul>
+              <li>your email address, so we can reply;</li>
+              <li>the topic you choose and your message;</li>
+              <li>if you choose to give them, your name, your device and system, and the game version.</li>
+            </ul>
+          )
+        }
+        <p>
+          We use this only to answer your request and to fix the problem you report. We do not use it for marketing, do not
+          sell it, and do not share it with anyone except the services that deliver and store our email.{' '}
+          {
+            hasForm && (
+              <>
+                The form is delivered to our email inbox through {form.processor.name}, which processes it on our behalf (see
+                its <a href={form.processor.privacyUrl} rel="noopener">privacy policy</a>). Like any web service it also
+                receives technical data such as your IP address when you send the form.
+              </>
+            )
+          }
+        </p>
+        <p>
+          We keep support messages {form.retention}, then delete them. {`To have your messages deleted sooner, ask us ${channels} at any time.`}
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+          The game collects no personal data, so the only personal data we may hold about you is what you sent us in a
+          support request. Data protection laws such as the GDPR give you the right to see that data, correct it, have it
+          deleted, or object to its use; to do so, or if you have a question about this policy, contact us using the details
+          below. You can also complain to the data protection authority where you live.
+        </p>
+
+        <h2>Changes to this policy</h2>
+        <p>
+          If the game ever changes how it handles data, for example by adding online features, this policy will be updated
+          before that version is released, and the date at the top will change. Changes that require your consent will ask for
+          it in the game first.
+        </p>
+
+        <h2 id="contact">Contact</h2>
+      </div>
+      <ContactBlock purpose="privacy" />
+      <p class="meta legal__related">
+        Related: <a href={href('support/')}>Support</a>, <a href={href('credits/')}>Credits and licences</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    display: grid;
+    gap: var(--sp-6);
+  }
+
+  .legal__related a {
+    color: var(--c-text-dim);
+  }
+</style>

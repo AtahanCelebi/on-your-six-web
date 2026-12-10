@@ -1,0 +1,86 @@
+---
+/** Text beside a screenshot, alternating sides down the gameplay page. */
+import Shot from './Shot.astro';
+import type { MediaItem } from '~/data/media';
+
+interface Props {
+  id: string;
+  title: string;
+  item: MediaItem;
+  reverse?: boolean;
+  /** Real data line shown under the title (costs, ranges). */
+  data?: string;
+}
+const { id, title, item, reverse = false, data } = Astro.props;
+---
+
+<section class:list={['story', { 'story--reverse': reverse }]} aria-labelledby={id}>
+  <div class="story__text">
+    <h2 id={id} class="story__title">{title}</h2>
+    {data && <p class="meta story__data">{data}</p>}
+    <div class="story__body">
+      <slot />
+    </div>
+  </div>
+  <Shot item={item} sizes="(min-width: 64rem) 55vw, 100vw" group="gameplay" class="story__shot" />
+</section>
+
+<style>
+  .story {
+    display: grid;
+    gap: var(--sp-6);
+    align-items: start;
+    padding-block: var(--sp-8);
+    border-top: var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    .story {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--sp-8);
+    }
+
+    .story--reverse .story__text {
+      order: 2;
+    }
+  }
+
+  .story__text {
+    display: grid;
+    gap: var(--sp-3);
+    align-content: start;
+  }
+
+  .story__title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+  }
+
+  .story__data {
+    color: var(--c-amber);
+  }
+
+  .story__body {
+    display: grid;
+    gap: var(--sp-3);
+    color: var(--c-text-dim);
+    max-width: 52ch;
+  }
+
+  .story__body :global(strong) {
+    color: var(--c-text);
+    font-weight: 600;
+  }
+
+  .story__body :global(ul) {
+    padding-left: 1.1em;
+  }
+
+  .story__body :global(li + li) {
+    margin-top: var(--sp-1);
+  }
+
+  .story__body :global(li::marker) {
+    color: var(--c-amber);
+  }
+</style>

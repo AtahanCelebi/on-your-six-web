@@ -1,0 +1,107 @@
+/*
+ * Design tokens. Colours are the game's own UI tokens (scripts/menu/theme/ui_tokens.gd) and
+ * operator colours (scripts/v3d/mission/mission_controller.gd SQUAD_COLORS), so the site and the
+ * game read as one product. Documented in website/DESIGN_SYSTEM.md.
+ */
+:root {
+  /* Surfaces */
+  --c-night: #0b0e12;        /* UiTokens.BG_DEEP: page background */
+  --c-panel: #12171d;        /* UiTokens.BG_PANEL */
+  --c-raised: #1a212a;       /* UiTokens.BG_RAISED */
+  --c-navy: #1a2230;         /* UiTokens.NAVY */
+  --c-line: #2a343f;         /* UiTokens.LINE: hairlines */
+  --c-line-strong: #3b4652;  /* UiTokens.STEEL_DIM */
+  --c-grid: rgb(111 126 143 / 0.09); /* the 1 m map grid, as a texture */
+
+  /* Text */
+  --c-text: #e6e9ed;         /* UiTokens.TEXT */
+  --c-text-dim: #a3aebb;     /* UiTokens.TEXT_DIM lifted for 7:1 on --c-night */
+  --c-steel: #8593a3;        /* UiTokens.STEEL lifted for 4.5:1 small text */
+
+  /* Accents */
+  --c-amber: #e8a33a;        /* UiTokens.AMBER: primary action ("PLAY TURN") */
+  --c-amber-hi: #ffbf5c;
+  --c-amber-lo: #b9791c;
+  --c-on-amber: #14110a;     /* UiTokens.TEXT_ON_AMBER */
+  --c-olive: #a3ad72;        /* restrained olive: "in the build" status */
+  --c-olive-dim: #4a5233;
+  --c-hostile: #ff5a4a;      /* hostile ring colour in the game */
+
+  /* Operator colours (route lines, rings, cards) */
+  --c-op-blue: #4aa3ff;
+  --c-op-green: #5fd38a;
+  --c-op-yellow: #f0c419;
+  --c-op-purple: #c77dff;
+
+  /* Type families */
+  --font-display: 'Saira Variable', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: 'IBM Plex Sans Variable', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-meta: var(--font-display);
+
+  /* Widths for the variable Saira axis (font-stretch) */
+  --stretch-display: 68%;
+  --stretch-meta: 88%;
+
+  /* Type scale (major third, fluid at the top end) */
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.25rem;
+  --fs-lg: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --fs-xl: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+  --fs-2xl: clamp(2.75rem, 1.9rem + 3.8vw, 5rem);
+  --fs-hero: clamp(3.75rem, 2rem + 8.4vw, 9.5rem);
+
+  --lh-tight: 0.92;
+  --lh-heading: 1.05;
+  --lh-body: 1.6;
+
+  /* Spacing (4 px base) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --sp-10: 8rem;
+  --section-y: clamp(4.5rem, 3rem + 6vw, 9rem);
+
+  /* Layout */
+  --container: 76rem;        /* 1216 px text-bearing container */
+  --container-wide: 90rem;   /* 1440 px media rows */
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --measure: 64ch;           /* body line length */
+  --header-h: 4rem;
+
+  /* Borders and radii: square, like the game's panels; only controls get a hint of radius */
+  --border: 1px solid var(--c-line);
+  --border-strong: 1px solid var(--c-line-strong);
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-2: 4px;
+
+  /* Shadows: used only on floating layers (lightbox, mobile menu) */
+  --shadow-float: 0 24px 60px rgb(0 0 0 / 0.55);
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+  --tick: 450ms;             /* the game's tick_seconds: one action point of time */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layers */
+  --z-header: 20;
+  --z-menu: 30;
+  --z-dialog: 50;
+
+  color-scheme: dark;
+}
+
+/* Breakpoints (documented; CSS custom properties cannot be used inside media queries):
+ *   sm 30rem (480)  md 48rem (768)  lg 64rem (1024)  xl 80rem (1280)  2xl 100rem (1600)
+ */

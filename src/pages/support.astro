@@ -1,0 +1,151 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import ContactBlock from '~/components/ContactBlock.astro';
+import SupportForm from '~/components/SupportForm.astro';
+import { rules } from '~/data/game';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const faq: { q: string; a: string; link?: { href: string; label: string } }[] = [
+  {
+    q: 'Can I play the game?',
+    a: 'Not yet. The game is in development and there is no public build, beta or early access. It is not on any store.',
+  },
+  {
+    q: 'Which devices will it run on?',
+    a: 'It is being made for Android and iOS phones and tablets, played in landscape with touch controls. Neither has been tested on real devices yet, so no device list exists.',
+    link: { href: 'development/', label: 'Platform status' },
+  },
+  {
+    q: 'When will it be released, and what will it cost?',
+    a: 'Neither has been decided. Nothing will be announced here until it is true.',
+  },
+  {
+    q: 'Does the game need an internet connection or an account?',
+    a: 'No. It works fully offline, has no accounts and collects no personal data.',
+    link: { href: 'privacy/', label: 'Privacy policy' },
+  },
+  {
+    q: 'How do I reset my progress?',
+    a: 'In the game, open Settings and choose Reset progress, then confirm. Uninstalling the game or clearing its app data also deletes the save.',
+  },
+  {
+    q: 'An operator walked past a door instead of opening it. Why?',
+    a: `A route only opens doors that lie on it. To open a door, end a route next to it and use Open door (${rules.openDoorCost} points) or Kick door (${rules.kickDoorCost} point). Locked doors can only be kicked from outside.`,
+  },
+  {
+    q: 'Why did my operator not fire?',
+    a: 'Firing is automatic, but only at a suspect the operator can actually see: inside their view cone, within range and not behind a wall or closed door. A flashbanged operator or suspect cannot see or fire for a few ticks.',
+  },
+];
+const hasForm = site.supportForm.endpoint !== null;
+---
+
+<BaseLayout title="Support" description={`Help and contact for ${site.title}: common questions and how to reach the developer.`}>
+  <PageHeader title="Support" note="Help and contact">
+    <p>
+      {site.title} is still in development and has not been released, so there is no live service to support yet. The
+      answers below cover the common questions.
+    </p>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <h2 id="faq-title" class="support-title">Questions</h2>
+      <dl class="faq">
+        {
+          faq.map((f) => (
+            <div class="faq__item">
+              <dt class="faq__q">{f.q}</dt>
+              <dd class="faq__a">
+                <p>{f.a}</p>
+                {f.link && (
+                  <p>
+                    <a href={href(f.link.href)}>{f.link.label}</a>
+                  </p>
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="container contact-wrap">
+      <h2 id="contact-title" class="support-title">{hasForm ? 'Send a support request' : 'Contact'}</h2>
+      {
+        hasForm && (
+          <p class="contact-intro">
+            Tell us what went wrong or what you would like to know. Requests about your data are welcome here too: choose
+            Privacy or data request.
+          </p>
+        )
+      }
+      <SupportForm />
+      {(site.contact.email || !hasForm) && <ContactBlock purpose="support" />}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .support-title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+    margin-bottom: var(--sp-6);
+  }
+
+  .contact-wrap {
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  .contact-wrap .support-title {
+    margin-bottom: 0;
+  }
+
+  .contact-intro {
+    max-width: var(--measure);
+    color: var(--c-text-dim);
+  }
+
+  .faq {
+    margin: 0;
+    max-width: 52rem;
+    border-bottom: var(--border);
+  }
+
+  .faq__item {
+    display: grid;
+    gap: var(--sp-2) var(--sp-7);
+    padding-block: var(--sp-5);
+    border-top: var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    .faq__item {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .faq__q {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-md);
+    line-height: 1.3;
+  }
+
+  .faq__a {
+    margin: 0;
+    display: grid;
+    gap: var(--sp-2);
+    color: var(--c-text-dim);
+  }
+
+  .faq__a a {
+    color: var(--c-text);
+  }
+</style>

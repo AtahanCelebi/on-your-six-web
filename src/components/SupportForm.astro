@@ -1,0 +1,329 @@
+---
+/**
+ * Support request form. Posts to site.supportForm.endpoint (set at build time; see form-backend/README.md).
+ * The recipient address is not in this file or anywhere in the site: the backend holds it.
+ *
+ * Spam: a honeypot field (`_gotcha`, the name Formspree also recognises) that people never see. If it is filled,
+ * the script reports success and sends nothing; the backend drops such posts too. No CAPTCHA.
+ * Without JavaScript the form still works as a plain POST to the backend.
+ * Every field here must be listed in the privacy policy ("Support requests").
+ */
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const endpoint = site.supportForm.endpoint;
+const topics = [
+  { value: 'bug', label: 'Problem or bug' },
+  { value: 'gameplay', label: 'Question about the game' },
+  { value: 'privacy', label: 'Privacy or data request' },
+  { value: 'other', label: 'Something else' },
+];
+const fallback = site.contact.email
+  ? `You can also email ${site.contact.email}.`
+  : 'Check your connection and try again in a few minutes.';
+---
+
+{
+  endpoint && (
+    <form
+      class="sform"
+      action={endpoint}
+      method="post"
+      data-support-form
+      data-msg-sending="Sending your request…"
+      data-msg-sent="Request sent. We will reply to the email address you gave."
+      data-msg-failed={`Your request was not sent. ${fallback}`}
+      data-msg-busy={`Too many requests are arriving right now, so yours was not sent. Try again in an hour. ${site.contact.email ? fallback : ''}`.trim()}
+    >
+      <div class="sform__grid">
+        <div class="sform__field">
+          <label for="sf-email">Email address</label>
+          <input id="sf-email" name="email" type="email" autocomplete="email" required maxlength="254" spellcheck="false" />
+          <p class="sform__hint">Only used to reply to you.</p>
+        </div>
+
+        <div class="sform__field">
+          <label for="sf-name">
+            Name <span class="sform__opt">(optional)</span>
+          </label>
+          <input id="sf-name" name="name" type="text" autocomplete="name" maxlength="100" />
+        </div>
+
+        <div class="sform__field">
+          <label for="sf-topic">Topic</label>
+          <select id="sf-topic" name="topic" required>
+            {topics.map((t) => <option value={t.value}>{t.label}</option>)}
+          </select>
+        </div>
+
+        <div class="sform__field">
+          <label for="sf-device">
+            Device and system <span class="sform__opt">(optional)</span>
+          </label>
+          <input id="sf-device" name="device" type="text" maxlength="100" aria-describedby="sf-device-hint" />
+          <p id="sf-device-hint" class="sform__hint">For example: Pixel 8, Android 15.</p>
+        </div>
+
+        <div class="sform__field">
+          <label for="sf-version">
+            Game version <span class="sform__opt">(optional)</span>
+          </label>
+          <input id="sf-version" name="version" type="text" maxlength="40" />
+        </div>
+
+        <div class="sform__field sform__field--wide">
+          <label for="sf-message">Message</label>
+          <textarea id="sf-message" name="message" required minlength="10" maxlength="5000" rows="7" aria-describedby="sf-message-hint"></textarea>
+          <p id="sf-message-hint" class="sform__hint">What happened, and what you expected. Please do not include passwords or payment details.</p>
+        </div>
+
+        {/* Honeypot: hidden from people and assistive technology; bots that fill every field reveal themselves. */}
+        <div class="sform__trap" aria-hidden="true">
+          <label for="sf-gotcha">Leave this field empty</label>
+          <input id="sf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+      </div>
+
+      <p class="sform__privacy">
+        {`We use these details only to answer your request. The form is delivered to us by email through ${site.supportForm.processor.name}. Read the `}
+        <a href={href('privacy/#support-requests')}>privacy policy</a>{' for how long we keep messages and how to have them deleted.'}
+      </p>
+
+      <div class="sform__actions">
+        <button class="sform__submit" type="submit">Send request</button>
+        <p class="sform__status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
+  )
+}
+
+<script>
+  type State = 'sending' | 'sent' | 'failed' | 'busy';
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-support-form]')) {
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const trap = form.querySelector<HTMLInputElement>('input[name="_gotcha"]');
+    if (!status || !button) continue;
+
+    const show = (state: State): void => {
+      const text = form.dataset[`msg${state.charAt(0).toUpperCase()}${state.slice(1)}`] ?? '';
+      status.textContent = text;
+      status.dataset['state'] = state;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity() || button.disabled) return;
+
+      // A bot filled the hidden field: look successful, send nothing.
+      if (trap && trap.value !== '') {
+        form.reset();
+        show('sent');
+        return;
+      }
+
+      button.disabled = true;
+      show('sending');
+      try {
+        const body = new URLSearchParams();
+        for (const [key, value] of new FormData(form)) {
+          if (typeof value === 'string') body.append(key, value.trim());
+        }
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body,
+          headers: { Accept: 'application/json' },
+        });
+        let result: { ok?: boolean; error?: string } = {};
+        try {
+          result = (await response.json()) as typeof result;
+        } catch {
+          // A backend that answers 2xx without JSON still counts as sent.
+        }
+        if (response.ok && result.ok !== false) {
+          form.reset();
+          show('sent');
+        } else {
+          show(result.error === 'busy' ? 'busy' : 'failed');
+        }
+      } catch {
+        show('failed');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .sform {
+    display: grid;
+    gap: var(--sp-5);
+    max-width: 52rem;
+    padding: var(--sp-6) var(--sp-5);
+    border: var(--border-strong);
+    background: var(--c-panel);
+  }
+
+  .sform__grid {
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  @media (min-width: 48rem) {
+    .sform {
+      padding: var(--sp-6);
+    }
+
+    .sform__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .sform__field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .sform__field {
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+  }
+
+  label {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    color: var(--c-text);
+  }
+
+  .sform__opt {
+    font-weight: 400;
+    color: var(--c-steel);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--sp-3) var(--sp-4);
+    border: var(--border-strong);
+    border-radius: var(--radius-1);
+    background: var(--c-night);
+    color: var(--c-text);
+    font: inherit;
+    font-size: var(--fs-base);
+  }
+
+  textarea {
+    resize: vertical;
+    line-height: var(--lh-body);
+  }
+
+  select {
+    appearance: none;
+    padding-right: var(--sp-7);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--c-text-dim) 50%),
+      linear-gradient(135deg, var(--c-text-dim) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.25rem) 50%,
+      calc(100% - 0.9rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--c-steel);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--c-amber);
+    outline-offset: 1px;
+    border-color: var(--c-amber);
+  }
+
+  /* Only after the person has typed, so an untouched form is not all red. */
+  input:user-invalid,
+  textarea:user-invalid {
+    border-color: var(--c-hostile);
+  }
+
+  .sform__hint {
+    font-size: var(--fs-xs);
+    color: var(--c-steel);
+  }
+
+  .sform__trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .sform__privacy {
+    max-width: var(--measure);
+    font-size: var(--fs-sm);
+    color: var(--c-text-dim);
+  }
+
+  .sform__privacy a {
+    color: var(--c-text);
+  }
+
+  .sform__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4) var(--sp-5);
+  }
+
+  .sform__submit {
+    min-height: 3rem;
+    padding: 0 var(--sp-6);
+    border: 0;
+    border-radius: var(--radius-1);
+    background: var(--c-amber);
+    color: var(--c-on-amber);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color var(--dur-base) var(--ease);
+  }
+
+  .sform__submit:hover {
+    background: var(--c-amber-hi);
+  }
+
+  .sform__submit:disabled {
+    background: var(--c-amber-lo);
+    cursor: progress;
+  }
+
+  .sform__status {
+    flex: 1 1 16rem;
+    font-size: var(--fs-sm);
+    color: var(--c-text-dim);
+  }
+
+  .sform__status[data-state='sent'] {
+    color: var(--c-olive);
+  }
+
+  .sform__status[data-state='failed'],
+  .sform__status[data-state='busy'] {
+    color: var(--c-hostile);
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import Shot from '~/components/Shot.astro';
+import Lightbox from '~/components/Lightbox.astro';
+import { categoryLabels, media, type MediaCategory } from '~/data/media';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const order: MediaCategory[] = ['planning', 'room-clearing', 'hostage-rescue', 'operators', 'cinematic', 'menus'];
+const intro: Record<MediaCategory, string> = {
+  planning: 'The planning view: routes in each operator’s colour, the order queue and point costs.',
+  'room-clearing': 'Turns resolving: doors going in, the team entering, rooms coming into view.',
+  'hostage-rescue': 'The hostage room of mission 01 and the people in it.',
+  operators: 'The four operators and their armoured truck.',
+  cinematic: 'Frames from the slow-motion camera that now and then replays a shot.',
+  menus: 'Main menu, campaign map, briefing and debrief.',
+};
+const groups = order.map((c) => ({ id: c, label: categoryLabels[c], text: intro[c], items: media.filter((m) => m.category === c) }));
+---
+
+<BaseLayout
+  title="Media"
+  description="Screenshots captured from the game in development: tactical planning, room clearing, hostage rescue, the cinematic camera and the campaign screens."
+>
+  <PageHeader title="Media" note={`${media.length} screenshots, build ${site.build.version}`}>
+    <p>
+      Every image here is a frame captured from the Godot build of the game, cropped where needed and otherwise unedited.
+      Nothing is painted over or mocked up. The game is in development, so the art will change.
+    </p>
+  </PageHeader>
+
+  <nav class="container media-nav" aria-label="Screenshot categories">
+    <ul>
+      {groups.map((g) => <li><a href={`#${g.id}`}>{g.label}<span class="meta"> {g.items.length}</span></a></li>)}
+      <li><a href="#video">Video</a></li>
+    </ul>
+  </nav>
+
+  {
+    groups.map((g) => (
+      <section class="section media-group" aria-labelledby={g.id}>
+        <div class="container">
+          <div class="media-group__head">
+            <h2 id={g.id} class="media-group__title">{g.label}</h2>
+            <p class="dim">{g.text}</p>
+          </div>
+          <div class:list={['media-grid', { 'media-grid--pair': g.items.length === 2 }]}>
+            {g.items.map((item) => (
+              <Shot item={item} sizes="(min-width: 80rem) 600px, (min-width: 48rem) 50vw, 100vw" group="media" showSource />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section media-group" aria-labelledby="video">
+    <div class="container">
+      <div class="media-group__head">
+        <h2 id="video" class="media-group__title">Video</h2>
+        <p class="dim">
+          There is no gameplay video yet. One will be added here once a capture of the current build is ready; until then the
+          screenshots above are the most accurate picture of the game.
+        </p>
+      </div>
+      <p class="media-note">
+        Need images for an article? The <a href={href('press/')}>press kit</a> lists what may be used and how to credit it.
+      </p>
+    </div>
+  </section>
+
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  .media-nav {
+    padding-block: var(--sp-5);
+    border-bottom: var(--border);
+  }
+
+  .media-nav ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+  }
+
+  .media-nav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    min-height: 2.75rem;
+    padding-block: var(--sp-2);
+    color: var(--c-text-dim);
+    text-decoration: none;
+  }
+
+  .media-nav a:hover {
+    color: var(--c-text);
+    text-decoration: underline;
+  }
+
+  .media-group__head {
+    display: grid;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-6);
+    max-width: 60ch;
+  }
+
+  .media-group__title {
+    font-size: var(--fs-xl);
+    line-height: 1;
+  }
+
+  .media-grid {
+    display: grid;
+    gap: var(--sp-7) var(--sp-5);
+  }
+
+  @media (min-width: 48rem) {
+    .media-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .media-note {
+    margin-top: var(--sp-5);
+    color: var(--c-text-dim);
+  }
+
+  .media-note a {
+    color: var(--c-text);
+  }
+</style>

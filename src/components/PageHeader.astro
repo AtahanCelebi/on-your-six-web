@@ -1,0 +1,66 @@
+---
+/**
+ * Header for inner pages: the page's single h1 on the game's 1 m grid texture,
+ * with an optional line of real metadata (`note`).
+ */
+interface Props {
+  title: string;
+  note?: string;
+}
+const { title, note } = Astro.props;
+---
+
+<section class="page-head">
+  <div class="container">
+    {note && <p class="meta page-head__note">{note}</p>}
+    <h1 class="page-head__title">{title}</h1>
+    {
+      Astro.slots.has('default') && (
+        <div class="page-head__intro">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .page-head {
+    padding-block: clamp(4rem, 3rem + 5vw, 7.5rem) clamp(3rem, 2rem + 3vw, 5rem);
+    border-bottom: var(--border);
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+  }
+
+  .page-head__note {
+    margin-bottom: var(--sp-4);
+    color: var(--c-amber);
+  }
+
+  .page-head__title {
+    max-width: 16ch;
+    font-size: clamp(3rem, 1.8rem + 5.4vw, 6.5rem);
+    line-height: var(--lh-tight);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .page-head__intro {
+    margin-top: var(--sp-6);
+    max-width: 60ch;
+    font-size: var(--fs-md);
+    line-height: 1.5;
+    color: var(--c-text-dim);
+  }
+
+  .page-head__intro :global(p + p) {
+    margin-top: var(--sp-3);
+  }
+
+  .page-head__intro :global(a) {
+    color: var(--c-text);
+  }
+</style>

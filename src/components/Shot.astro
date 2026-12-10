@@ -1,0 +1,159 @@
+---
+/**
+ * One in-game screenshot with caption. With `zoom` it links to the full-size image and joins the
+ * page's lightbox (Lightbox.astro); without JS the link simply opens the image.
+ */
+import { Picture } from 'astro:assets';
+import type { MediaItem } from '~/data/media';
+import { fullSize, widthsFor } from '~/lib/images';
+import { ui } from '~/i18n';
+
+interface Props {
+  item: MediaItem;
+  /** CSS sizes attribute: how wide the image renders. */
+  sizes: string;
+  zoom?: boolean;
+  group?: string;
+  /** Show the capture source under the caption. */
+  showSource?: boolean;
+  eager?: boolean;
+  /** Visual aspect ratio of the frame (crops with object-fit). Defaults to the image's own. */
+  aspect?: string;
+  class?: string;
+}
+
+const { item, sizes, zoom = true, group = 'page', showSource = false, eager = false, aspect, class: className } = Astro.props;
+const t = ui();
+const full = zoom ? await fullSize(item.image) : null;
+const style = aspect ? `--shot-aspect: ${aspect}` : undefined;
+---
+
+<figure class:list={['shot', className]} style={style}>
+  {
+    full ? (
+      <a
+        class="shot__frame"
+        href={full}
+        data-lightbox={group}
+        data-caption={item.caption}
+        data-alt={item.alt}
+      >
+        <Picture
+          src={item.image}
+          alt={item.alt}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={widthsFor(item.image)}
+          sizes={sizes}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          quality={78}
+        />
+        <span class="visually-hidden">({t.lightbox.openHint})</span>
+      </a>
+    ) : (
+      <div class="shot__frame">
+        <Picture
+          src={item.image}
+          alt={item.alt}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={widthsFor(item.image)}
+          sizes={sizes}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          quality={78}
+        />
+      </div>
+    )
+  }
+  <figcaption class="shot__caption">
+    <span>{item.caption}</span>
+    {showSource && <span class="meta shot__source">{item.source}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .shot {
+    margin: 0;
+    display: grid;
+    gap: var(--sp-3);
+    align-content: start;
+  }
+
+  .shot__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--c-panel);
+    outline-offset: 4px;
+    border: var(--border);
+  }
+
+  .shot__frame :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--shot-aspect, auto);
+    object-fit: cover;
+    transition:
+      transform var(--dur-slow) var(--ease),
+      filter var(--dur-slow) var(--ease);
+  }
+
+  a.shot__frame {
+    cursor: zoom-in;
+  }
+
+  /* Corner ticks on hover: the game's selection bracket, not a glow. */
+  a.shot__frame::before,
+  a.shot__frame::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-color: var(--c-amber);
+    border-style: solid;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease);
+    pointer-events: none;
+  }
+
+  a.shot__frame::before {
+    top: var(--sp-2);
+    left: var(--sp-2);
+    border-width: 2px 0 0 2px;
+  }
+
+  a.shot__frame::after {
+    right: var(--sp-2);
+    bottom: var(--sp-2);
+    border-width: 0 2px 2px 0;
+  }
+
+  a.shot__frame:hover::before,
+  a.shot__frame:hover::after,
+  a.shot__frame:focus-visible::before,
+  a.shot__frame:focus-visible::after {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a.shot__frame:hover :global(img) {
+      transform: scale(1.015);
+    }
+  }
+
+  .shot__caption {
+    display: grid;
+    gap: var(--sp-1);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--c-text-dim);
+    max-width: 62ch;
+  }
+
+  .shot__source {
+    color: var(--c-steel);
+  }
+</style>

@@ -1,0 +1,491 @@
+---
+/**
+ * "One turn, ten points": the signature element of the site. It transcribes turn 1 of the game's
+ * demo plan on mission 01 (data/game.ts) as point budgets per operator, on the game's own grid.
+ * "Play turn" sweeps a tick cursor across all four lanes at once, which is the point of the
+ * simultaneous turn model. It is a diagram of the plan, not a simulation.
+ */
+import { rules, turnOnePlan, type PlannedAction } from '~/data/game';
+
+interface Segment {
+  action: PlannedAction;
+  start: number; // 1-based column
+  span: number;
+}
+
+const lanes = turnOnePlan.map((lane) => {
+  let col = 1;
+  const segments: Segment[] = [];
+  for (const action of lane.actions) {
+    if (action.cost > 0) {
+      segments.push({ action, start: col, span: action.cost });
+      col += action.cost;
+    }
+  }
+  const orders = lane.actions.map((a) => a.label);
+  return { ...lane, segments, orders, unusedStart: col };
+});
+
+const ticks = Array.from({ length: rules.pointsPerTurn }, (_, i) => i + 1);
+const kindLabel: Record<PlannedAction['kind'], string> = {
+  move: 'Move',
+  door: 'Door',
+  throw: 'Throw',
+  wait: 'Hold',
+  face: 'Facing',
+};
+---
+
+<div class="ledger" data-ticks={rules.pointsPerTurn} data-tick-ms="450">
+  <div class="ledger__head">
+    <div class="ledger__title">
+      <p class="meta">Mission 01, Safe House</p>
+      <p class="ledger__turn">Turn 1 of {rules.turnLimit}</p>
+    </div>
+    <div class="ledger__controls">
+      <p class="meta ledger__clock" aria-live="polite">
+        <span class="ledger__clock-label">Planning</span>
+      </p>
+      <button class="ledger__play" type="button" hidden>
+        <span class="ledger__play-text">Play turn</span>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ledger__ruler" aria-hidden="true">
+    <span class="ledger__ruler-label meta">Points</span>
+    <div class="ledger__cells">
+      {ticks.map((n) => <span class="ledger__tick meta" data-tick={n}>{n}</span>)}
+    </div>
+  </div>
+
+  <ol class="ledger__lanes">
+    {
+      lanes.map((lane) => (
+        <li class:list={['lane', `lane--${lane.color}`]}>
+          <div class="lane__who">
+            <span class="lane__ring" aria-hidden="true" />
+            <span class="lane__name">{lane.operator}</span>
+            <span class="lane__left meta">{lane.left} {lane.left === 1 ? 'point' : 'points'} left</span>
+          </div>
+          <div class="lane__bar" aria-hidden="true">
+            {lane.segments.map((s) => (
+              <span
+                class:list={['seg', `seg--${s.action.kind}`, { 'seg--short': s.span <= 2 }]}
+                style={`grid-column: ${s.start} / span ${s.span}`}
+              >
+                <span class="seg__label">{s.span >= 2 ? s.action.label : kindLabel[s.action.kind]}</span>
+              </span>
+            ))}
+            {lane.unusedStart <= rules.pointsPerTurn && (
+              <span class="seg seg--unused" style={`grid-column: ${lane.unusedStart} / -1`}>
+                <span class="seg__label">Holds and watches</span>
+              </span>
+            )}
+            {ticks.map((n) => (
+              <span class="lane__cell" data-tick={n} style={`grid-column: ${n}`} />
+            ))}
+          </div>
+          <p class="lane__orders">
+            {lane.actions.map((a, i) => (
+              <span class="lane__order">
+                {i > 0 && <span class="lane__sep" aria-hidden="true">›</span>}
+                {a.label}
+                <span class="lane__cost meta">
+                  {a.kind === 'throw' ? 'all points left' : `${a.cost} ${a.cost === 1 ? 'pt' : 'pts'}`}
+                </span>
+              </span>
+            ))}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <dl class="ledger__legend">
+    <div><dt><span class="key key--move" aria-hidden="true"></span>Move</dt><dd>{rules.stepCost} point per 1 m cell</dd></div>
+    <div><dt><span class="key key--door" aria-hidden="true"></span>Door</dt><dd>Kick {rules.kickDoorCost}, open quietly {rules.openDoorCost}</dd></div>
+    <div><dt><span class="key key--throw" aria-hidden="true"></span>Flashbang or grenade</dt><dd>Every point left</dd></div>
+    <div><dt><span class="key key--unused" aria-hidden="true"></span>Unused</dt><dd>Holds position, watches the facing</dd></div>
+  </dl>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ledger').forEach((ledger) => {
+    const button = ledger.querySelector<HTMLButtonElement>('.ledger__play');
+    const label = ledger.querySelector<HTMLElement>('.ledger__clock-label');
+    const buttonText = ledger.querySelector<HTMLElement>('.ledger__play-text');
+    if (!button || !label || !buttonText) return;
+    const total = Number(ledger.dataset['ticks'] ?? 10);
+    const ms = Number(ledger.dataset['tickMs'] ?? 450);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number | undefined;
+
+    const setTick = (tick: number): void => {
+      ledger.querySelectorAll<HTMLElement>('[data-tick]').forEach((el) => {
+        const n = Number(el.dataset['tick']);
+        el.classList.toggle('is-spent', n <= tick);
+        el.classList.toggle('is-now', n === tick);
+      });
+    };
+
+    const stop = (finalTick: number): void => {
+      window.clearInterval(timer);
+      timer = undefined;
+      ledger.classList.remove('is-playing');
+      setTick(finalTick);
+      label.textContent = finalTick >= total ? 'Turn resolved' : 'Planning';
+      buttonText.textContent = finalTick >= total ? 'Play again' : 'Play turn';
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (timer !== undefined) return;
+      if (reduce.matches) {
+        stop(total);
+        return;
+      }
+      let tick = 0;
+      ledger.classList.add('is-playing');
+      setTick(0);
+      label.textContent = `Tick 0 of ${total}`;
+      timer = window.setInterval(() => {
+        tick += 1;
+        setTick(tick);
+        label.textContent = `Tick ${tick} of ${total}, both sides act`;
+        if (tick >= total) window.setTimeout(() => stop(total), ms);
+        if (tick >= total) window.clearInterval(timer);
+      }, ms);
+    });
+  });
+</script>
+
+<style>
+  .ledger {
+    --cell: minmax(0, 1fr);
+    --gap: 3px;
+    --who: 11rem;
+    position: relative;
+    padding: clamp(1rem, 0.5rem + 2vw, 2rem);
+    background-color: var(--c-panel);
+    /* The game's 1 m grid as the panel's paper. */
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border: var(--border-strong);
+  }
+
+  .ledger__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding-bottom: var(--sp-5);
+    margin-bottom: var(--sp-5);
+    border-bottom: var(--border);
+  }
+
+  .ledger__turn {
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-display);
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .ledger__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+  }
+
+  .ledger__clock {
+    color: var(--c-amber);
+    min-width: 11rem;
+    text-align: right;
+  }
+
+  .ledger__play {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    padding: 0 var(--sp-5);
+    background: var(--c-amber);
+    color: var(--c-on-amber);
+    border: 0;
+    border-radius: var(--radius-1);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 700;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .ledger__play:hover {
+    background: var(--c-amber-hi);
+  }
+
+  .ledger.is-playing .ledger__play {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  .ledger__ruler,
+  .lane {
+    display: grid;
+    grid-template-columns: var(--who) 1fr;
+    column-gap: var(--sp-4);
+    align-items: center;
+  }
+
+  .ledger__ruler {
+    margin-bottom: var(--sp-2);
+  }
+
+  .ledger__cells,
+  .lane__bar {
+    display: grid;
+    grid-template-columns: repeat(10, var(--cell));
+    gap: var(--gap);
+  }
+
+  .ledger__tick {
+    text-align: center;
+    color: var(--c-steel);
+    transition: color var(--dur-fast) linear;
+  }
+
+  .ledger__tick.is-now {
+    color: var(--c-amber);
+  }
+
+  .ledger__lanes {
+    list-style: none;
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  .lane {
+    row-gap: var(--sp-2);
+  }
+
+  .lane--blue { --op: var(--c-op-blue); }
+  .lane--green { --op: var(--c-op-green); }
+  .lane--yellow { --op: var(--c-op-yellow); }
+  .lane--purple { --op: var(--c-op-purple); }
+
+  .lane__who {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--sp-2);
+    align-items: center;
+  }
+
+  .lane__ring {
+    grid-row: span 2;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--op);
+    border-radius: 50%;
+  }
+
+  .lane__name {
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--c-text);
+  }
+
+  .lane__left {
+    grid-column: 2;
+  }
+
+  .lane__bar {
+    position: relative;
+    grid-template-rows: 2.5rem;
+  }
+
+  .seg {
+    grid-row: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 var(--sp-2);
+    overflow: hidden;
+    color: var(--c-night);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .seg__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .seg--move {
+    background: var(--op);
+  }
+
+  .seg--door {
+    background: repeating-linear-gradient(135deg, var(--op) 0 6px, color-mix(in srgb, var(--op) 55%, var(--c-night)) 6px 9px);
+  }
+
+  .seg--throw {
+    background: color-mix(in srgb, var(--op) 22%, var(--c-panel));
+    color: var(--c-text);
+    box-shadow: inset 0 0 0 2px var(--op);
+  }
+
+  .seg--unused {
+    color: var(--c-text-dim);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+    background: repeating-linear-gradient(90deg, transparent 0 6px, rgb(111 126 143 / 0.08) 6px 7px);
+  }
+
+  .lane__cell {
+    grid-row: 1;
+    z-index: 1;
+    pointer-events: none;
+    border-right: 1px solid transparent;
+    transition:
+      background-color var(--dur-fast) linear,
+      box-shadow var(--dur-fast) linear;
+  }
+
+  /* Playback: cells not yet reached are dimmed, the current tick gets an amber edge. */
+  .ledger.is-playing .lane__cell:not(.is-spent) {
+    background: rgb(11 14 18 / 0.62);
+  }
+
+  .ledger.is-playing .lane__cell.is-now {
+    box-shadow: inset -2px 0 0 var(--c-amber);
+  }
+
+  .lane__orders {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-2);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+    color: var(--c-text-dim);
+  }
+
+  .lane__order {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+  }
+
+  .lane__sep {
+    color: var(--c-steel);
+    margin-right: 0.15em;
+  }
+
+  .lane__cost {
+    font-size: var(--fs-2xs);
+  }
+
+  .ledger__legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--sp-3) var(--sp-5);
+    margin: var(--sp-6) 0 0;
+    padding-top: var(--sp-5);
+    border-top: var(--border);
+    font-size: var(--fs-xs);
+  }
+
+  .ledger__legend dt {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-weight: 600;
+    color: var(--c-text);
+  }
+
+  .ledger__legend dd {
+    margin: 0.15rem 0 0 1.6rem;
+    color: var(--c-text-dim);
+  }
+
+  .key {
+    --op: var(--c-steel);
+    flex: none;
+    width: 1rem;
+    height: 0.75rem;
+  }
+
+  .key--move { background: var(--c-text-dim); }
+  .key--door { background: repeating-linear-gradient(135deg, var(--c-text-dim) 0 3px, var(--c-line-strong) 3px 5px); }
+  .key--throw { box-shadow: inset 0 0 0 2px var(--c-text-dim); }
+  .key--unused { box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+
+  /* Narrow screens: name above the bar, bar full width. */
+  @media (max-width: 40rem) {
+    .ledger__ruler,
+    .lane {
+      grid-template-columns: 1fr;
+    }
+
+    /* One- and two-point blocks are too narrow for words on a phone; the order line below names them. */
+    .seg--short .seg__label {
+      display: none;
+    }
+
+    .ledger__ruler-label {
+      display: none;
+    }
+
+    .lane__orders {
+      grid-column: 1;
+    }
+
+    .lane__who {
+      grid-template-columns: auto auto 1fr;
+    }
+
+    .lane__ring {
+      grid-row: auto;
+    }
+
+    .lane__left {
+      grid-column: auto;
+      justify-self: end;
+    }
+
+    .seg {
+      padding: 0 0.3rem;
+    }
+
+    .ledger__clock {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .ledger__controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ledger__tick,
+    .lane__cell {
+      transition: none;
+    }
+  }
+</style>

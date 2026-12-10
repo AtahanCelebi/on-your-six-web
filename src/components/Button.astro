@@ -1,0 +1,65 @@
+---
+/**
+ * Link styled as a button. Primary mirrors the game's amber "PLAY TURN" button;
+ * secondary is a hairline outline. Always a real link: the site has no fake downloads.
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  class?: string;
+}
+const { href, variant = 'primary', class: className } = Astro.props;
+---
+
+<a href={href} class:list={['btn', `btn--${variant}`, className]}><slot /></a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: 3rem;
+    padding: 0 var(--sp-5);
+    border-radius: var(--radius-1);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-base) var(--ease),
+      border-color var(--dur-base) var(--ease),
+      color var(--dur-base) var(--ease);
+  }
+
+  .btn--primary {
+    background: var(--c-amber);
+    color: var(--c-on-amber);
+    border: 1px solid var(--c-amber);
+  }
+
+  .btn--primary:hover {
+    background: var(--c-amber-hi);
+    border-color: var(--c-amber-hi);
+    color: var(--c-on-amber);
+  }
+
+  .btn--secondary {
+    background: rgb(11 14 18 / 0.35);
+    color: var(--c-text);
+    border: 1px solid rgb(230 233 237 / 0.45);
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--c-amber);
+    color: var(--c-amber-hi);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+</style>

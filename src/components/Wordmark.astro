@@ -1,0 +1,47 @@
+---
+/**
+ * Text wordmark. It repeats the in-game main menu title (small amber line over a large white word);
+ * no logo has been designed yet, so the site does not invent one.
+ */
+import { site } from '~/config/site';
+
+interface Props {
+  size?: 'header' | 'footer';
+}
+const { size = 'header' } = Astro.props;
+---
+
+<span class:list={['wordmark', `wordmark--${size}`]}>
+  <span class="wordmark__small">{site.wordmark.small}</span>{' '}
+  <span class="wordmark__large">{site.wordmark.large}</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.9;
+  }
+
+  .wordmark__small {
+    color: var(--c-amber);
+    font-stretch: var(--stretch-meta);
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.32em;
+  }
+
+  .wordmark__large {
+    color: var(--c-text);
+    font-stretch: 80%;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  .wordmark--footer .wordmark__large {
+    font-size: 2rem;
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+/**
+ * Contact details from site config. While no address exists the block says so plainly:
+ * the stores require a working contact before submission (`npm run check:store` fails until then).
+ */
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+interface Props {
+  purpose: 'privacy' | 'support';
+}
+const { purpose } = Astro.props;
+const email = site.contact.email;
+const subject = purpose === 'privacy' ? 'Privacy question' : 'Support request';
+const hasForm = site.supportForm.endpoint !== null;
+---
+
+<div class:list={['contact', { 'contact--missing': !email && !hasForm }]}>
+  {
+    email ? (
+      <>
+        <p class="contact__label meta">Email</p>
+        <p class="contact__value">
+          <a href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>{email}</a>
+        </p>
+        {site.contact.supportNote && <p class="contact__note">{site.contact.supportNote}</p>}
+        {site.developer && <p class="contact__note">Developer: {site.developer}</p>}
+      </>
+    ) : hasForm ? (
+      <>
+        <p class="contact__label meta">Support form</p>
+        <p class="contact__value">
+          <a href={href('support/#contact')}>Send us a request</a>
+          {purpose === 'privacy' && ' and choose the topic Privacy or data request.'}
+        </p>
+      </>
+    ) : (
+      <>
+        <p class="contact__label meta">Contact not published yet</p>
+        <p class="contact__value">
+          A contact address will be published here before the game is offered on any store. Until then the game is not
+          available to the public and there is no service to contact about it.
+        </p>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--sp-2);
+    max-width: var(--measure);
+    padding: var(--sp-5);
+    border: var(--border-strong);
+    background: var(--c-panel);
+  }
+
+  .contact--missing {
+    border-left: 3px solid var(--c-amber);
+  }
+
+  .contact__label {
+    color: var(--c-amber);
+  }
+
+  .contact__value {
+    color: var(--c-text);
+  }
+
+  .contact__value a {
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  .contact__note {
+    color: var(--c-text-dim);
+    font-size: var(--fs-sm);
+  }
+</style>

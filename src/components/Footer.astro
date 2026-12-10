@@ -1,0 +1,112 @@
+---
+import Wordmark from './Wordmark.astro';
+import StatusBadge from './StatusBadge.astro';
+import { site } from '~/config/site';
+import { ui } from '~/i18n';
+import { href } from '~/lib/url';
+
+const t = ui();
+---
+
+<footer class="site-footer">
+  <div class="container container--wide site-footer__grid">
+    <div class="site-footer__id">
+      <Wordmark size="footer" />
+      <p class="site-footer__statement">{t.footer.statement}</p>
+      <StatusBadge state="in-development">{t.status.inDevelopment}</StatusBadge>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Site">
+      <p class="meta site-footer__heading">Explore</p>
+      <ul>
+        <li><a href={href('gameplay/')}>{t.nav.gameplay}</a></li>
+        <li><a href={href('media/')}>{t.nav.media}</a></li>
+        <li><a href={href('development/')}>{t.nav.development}</a></li>
+        <li><a href={href('press/')}>{t.nav.press}</a></li>
+      </ul>
+    </nav>
+
+    <nav class="site-footer__nav" aria-label={t.footer.legal}>
+      <p class="meta site-footer__heading">{t.footer.legal}</p>
+      <ul>
+        <li><a href={href('privacy/')}>{t.footer.privacy}</a></li>
+        <li><a href={href('support/')}>{t.footer.support}</a></li>
+        <li><a href={href('credits/')}>{t.footer.credits}</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container container--wide site-footer__base">
+    <p class="meta">
+      {site.title}{site.isWorkingTitle ? ` (${t.status.workingTitle.toLowerCase()})` : ''}, build {site.build.version}
+    </p>
+    <p class="meta">{t.footer.fiction} {t.footer.notAffiliated}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border);
+    background: var(--c-panel);
+    padding-top: var(--sp-8);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--sp-7) var(--sp-6);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .site-footer__id {
+    display: grid;
+    gap: var(--sp-4);
+    justify-items: start;
+    align-content: start;
+  }
+
+  .site-footer__statement {
+    color: var(--c-text-dim);
+    max-width: 36ch;
+  }
+
+  .site-footer__heading {
+    margin-bottom: var(--sp-3);
+  }
+
+  .site-footer__nav ul {
+    list-style: none;
+  }
+
+  .site-footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--c-text-dim);
+    text-decoration: none;
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--c-text);
+    text-decoration: underline;
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sp-3) var(--sp-6);
+    margin-top: var(--sp-8);
+    padding-block: var(--sp-5);
+    border-top: var(--border);
+  }
+
+  .site-footer__base p:last-child {
+    max-width: 70ch;
+  }
+</style>

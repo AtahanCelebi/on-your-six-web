@@ -1,0 +1,12 @@
+# Dependencies and generated output: never committed (GitHub Actions builds the site).
+node_modules/
+dist/
+.astro/
+
+# QA artefacts (screenshots are kept under docs/website-qa/ instead)
+qa-output/
+
+# Logs and OS noise
+npm-debug.log*
+.DS_Store
+Thumbs.db

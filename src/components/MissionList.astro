@@ -1,0 +1,84 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import { campaign } from '~/data/game';
+import { ui } from '~/i18n';
+
+const t = ui();
+---
+
+<ol class="missions">
+  {
+    campaign.missions.map((m) => (
+      <li class:list={['mission', { 'mission--live': m.status === 'playable' }]}>
+        <span class="meta mission__id">{m.id}</span>
+        <div class="mission__text">
+          <h3 class="mission__title">{m.title}</h3>
+          <p class="mission__summary">{m.summary}</p>
+          {'special' in m && m.special && (
+            <p class="meta mission__special">Optional branch, opens at {m.special.requiresStars} campaign stars</p>
+          )}
+        </div>
+        <StatusBadge state={m.status === 'playable' ? 'in-build' : 'in-development'} class="mission__status">
+          {m.status === 'playable' ? t.status.playable : t.status.inDevelopmentMission}
+        </StatusBadge>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .missions {
+    list-style: none;
+    border-bottom: var(--border);
+  }
+
+  .mission {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--sp-1) var(--sp-4);
+    padding: var(--sp-4) 0;
+    border-top: var(--border);
+  }
+
+  .mission__id {
+    padding-top: 0.3rem;
+  }
+
+  .mission--live .mission__id {
+    color: var(--c-amber);
+  }
+
+  .mission__title {
+    font-size: var(--fs-md);
+    line-height: 1.2;
+  }
+
+  .mission__summary {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--c-text-dim);
+    max-width: 48ch;
+  }
+
+  .mission__special {
+    margin-top: var(--sp-1);
+  }
+
+  :global(.mission__status) {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: var(--sp-2);
+  }
+
+  @media (min-width: 64rem) {
+    .mission {
+      grid-template-columns: 3rem 1fr auto;
+    }
+
+    :global(.mission__status) {
+      grid-column: 3;
+      grid-row: 1;
+      margin-top: 0.35rem;
+    }
+  }
+</style>
