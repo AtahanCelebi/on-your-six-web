@@ -1,0 +1,68 @@
+# Builds the Astro site in website/ and deploys it to GitHub Pages.
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# site/base are not hard-coded: they come from the repository's own Pages settings (configure-pages),
+# so the same workflow works for https://<owner>.github.io/<repo>/, a user site or a custom domain.
+# Action versions checked against their release pages on 2026-12-10.
+name: Deploy website
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits for the running one instead of cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Read GitHub Pages settings
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # SUPPORT_FORM_ENDPOINT is an optional repository variable (Settings -> Secrets and variables -> Actions ->
+      # Variables): the support form backend's public URL. Unset -> the site builds without the form.
+      # It is a variable, not a secret, because it ends up in the public HTML; the recipient address is not in it.
+      - name: Pass site URL, base path and form endpoint to the build
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          FORM_ENDPOINT: ${{ vars.SUPPORT_FORM_ENDPOINT }}
+        run: |
+          echo "SITE_URL=$PAGES_ORIGIN" >> "$GITHUB_ENV"
+          echo "BASE_PATH=$PAGES_BASE_PATH" >> "$GITHUB_ENV"
+          if [ -n "$FORM_ENDPOINT" ]; then echo "SUPPORT_FORM_ENDPOINT=$FORM_ENDPOINT" >> "$GITHUB_ENV"; fi
+
+      # Installs dependencies, runs the QA gate (type check, build, link check) and uploads dist/.
+      - name: Build, check and upload
+        uses: withastro/action@v6
+        with:
+          path: .
+          build-cmd: npm run qa
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
