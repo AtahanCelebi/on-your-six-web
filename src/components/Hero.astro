@@ -6,13 +6,20 @@
 import { Picture } from 'astro:assets';
 import Button from './Button.astro';
 import StatusBadge from './StatusBadge.astro';
-import { backgrounds } from '~/data/media';
+import { backgrounds, byId } from '~/data/media';
 import { site } from '~/config/site';
 import { ui } from '~/i18n';
 import { href } from '~/lib/url';
 import { widthsFor } from '~/lib/images';
 
+interface Props { turkish?: boolean }
+const { turkish: tr = false } = Astro.props;
 const t = ui();
+const frames = [
+  { shot: byId('plan-stack-and-breach'), label: tr ? 'Planla' : 'Plan', caption: tr ? 'Kapıda kim bekleyecek, kim önce girecek?' : 'At the door, decide who goes first and who waits.' },
+  { shot: byId('resolve-entry'), label: tr ? 'Başlat' : 'Execute', caption: tr ? 'Kapı açılıyor. İki taraf da aynı anda hareket ediyor.' : 'The door opens. Both sides move at once.' },
+  { shot: byId('cine-shoulder'), label: tr ? 'İzle' : 'Watch', caption: tr ? 'Rehineyi ve şüpheliyi operatörün gözünden gör.' : 'See the hostage and suspect from over your operator’s shoulder.' },
+];
 const bg = backgrounds.hero;
 ---
 
@@ -20,7 +27,7 @@ const bg = backgrounds.hero;
   <div class="hero__media">
     <Picture
       src={bg.image}
-      alt={bg.alt}
+      alt=""
       formats={['avif', 'webp']}
       fallbackFormat="webp"
       widths={widthsFor(bg.image)}
@@ -35,31 +42,64 @@ const bg = backgrounds.hero;
 
   <div class="container container--wide hero__content">
     <div class="hero__status">
-      <StatusBadge state="in-development">{t.status.inDevelopment}</StatusBadge>
+      <StatusBadge state="in-development">{tr ? 'Geliştiriliyor' : t.status.inDevelopment}</StatusBadge>
       {site.isWorkingTitle && <span class="meta hero__wt">{t.status.workingTitle}</span>}
     </div>
 
-    <h1 id="hero-title" class="hero__title" aria-label={site.title}>
+    <h1 lang="en" id="hero-title" class="hero__title" aria-label={site.title}>
       <span class="hero__title-small">{site.wordmark.small}</span>{' '}
       <span class="hero__title-large">{site.wordmark.large}</span>
     </h1>
-    <p class="hero__tagline">{site.tagline}</p>
+    <p class="hero__tagline">{tr ? 'Sıra tabanlı SWAT stratejisi' : site.tagline} · iOS & Android</p>
 
     <p class="hero__lede">
-      Plan every step of a four-operator SWAT team on a one-metre grid, then press Play turn. Your squad and the
-      suspects act at the same moment, tick by tick, and every route, door and flashbang you chose plays out.
+      {tr ? 'Dört kişilik ekibinin rotasını çiz. Turu başlattığında iki taraf da aynı anda hareket eder. Herkesi sağ salim çıkarabilir misin?' : 'Plot a route for each of your four operators. Press Play Turn and both sides move at once. Can you get everyone home safe?'}
     </p>
 
     <div class="hero__actions">
-      <Button href={href('gameplay/')}>{t.actions.exploreGameplay}</Button>
-      <Button href={href('media/')} variant="secondary">{t.actions.viewMedia}</Button>
+      <Button href="#footage">{tr ? 'Oynanışı gör ↓' : 'See gameplay ↓'}</Button>
+      <Button href={href('media/')} variant="secondary">{tr ? 'Galeri' : t.actions.viewMedia}</Button>
     </div>
   </div>
 
-  <p class="hero__credit meta container container--wide">In-engine frame from the game’s main menu scene.</p>
 </section>
-
+<section id="footage" class="container" aria-labelledby="frames-title">
+  <h2 id="frames-title">{tr ? 'Plandan operasyona' : 'From plan to action'}</h2>
+  <fieldset>
+    <legend>{tr ? 'Oyun içi görüntüler' : 'In-game captures'}</legend>
+    {frames.map(({label}, i) => (
+      <label><input type="radio" name="frame" checked={i === 0} value={String(i)} />
+        <span>0{i+1}</span> {label}
+      </label>
+    ))}
+    {frames.map(({shot, caption}) => (
+      <figure>
+        <Picture src={shot.image} alt={tr ? caption : shot.alt} widths={widthsFor(shot.image, 1920)}
+          sizes="(max-width: 1100px) 95vw, 1050px" loading="lazy" formats={['webp']} fallbackFormat="webp" quality={84} />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    ))}
+  </fieldset>
+  <a href={href('gameplay/')}>{tr ? 'Oynanış rehberi (İngilizce)' : t.actions.exploreGameplay} →</a>
+</section>
 <style>
+  #footage { scroll-margin-top:var(--header-h); padding-block:3rem; max-width:66rem; }
+  fieldset { border:0; min-width:0; margin:1rem 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); }
+  legend { position:absolute; clip-path:inset(50%); }
+  label { position:relative; text-align:center; padding:1rem 0; cursor:pointer; font-family:var(--font-display); border-bottom:2px solid #394251; }
+  label span { color:var(--c-amber); }
+  input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; margin:0; }
+  label:focus-within { outline:2px solid white; }
+  label:has(:checked), label:hover { background:#ffffff0d; border-color:var(--c-amber); }
+  figure { grid-column:1/-1; margin:0; }
+  figure :global(img) { width:100%; height:auto; }
+  figcaption { padding-top:1rem; }
+  @supports selector(:has(*)) {
+    figure { display:none; }
+    label:nth-of-type(1):has(:checked) ~ figure:nth-of-type(1),
+    label:nth-of-type(2):has(:checked) ~ figure:nth-of-type(2),
+    label:nth-of-type(3):has(:checked) ~ figure:nth-of-type(3) { display:block; }
+  }
   .hero {
     position: relative;
     isolation: isolate;
@@ -123,24 +163,15 @@ const bg = backgrounds.hero;
   }
 
   .hero__title-small {
-    color: var(--c-amber);
-    font-stretch: var(--stretch-meta);
-    font-weight: 600;
-    font-size: clamp(1rem, 0.7rem + 1.2vw, 1.75rem);
-    letter-spacing: 0.42em;
-    margin-bottom: 0.35em;
-    margin-left: 0.08em;
+    font-stretch:78%; font-weight:850; font-style:italic;
+    font-size:min(8.5vw,8rem); letter-spacing:-.035em;
+    text-shadow:0 4px 18px #06091080;
   }
-
   .hero__title-large {
-    font-stretch: 78%;
-    font-weight: 800;
-    font-size: clamp(2.75rem, 10vw, 8rem);
-    line-height: 0.95;
-    letter-spacing: 0.02em;
-    color: var(--c-text);
+    display:flex; align-items:center; gap:.7em; margin-top:.65em;
+    color:var(--c-amber); letter-spacing:.38em; font-size:clamp(.95rem,1.8vw,1.75rem);
   }
-
+  .hero__title-large::before { content:''; width:2.6em; height:.2em; background:#f43938; transform:skew(-25deg); }
   .hero__tagline {
     font-family: var(--font-display);
     font-stretch: var(--stretch-meta);
@@ -164,16 +195,6 @@ const bg = backgrounds.hero;
     margin-top: var(--sp-2);
   }
 
-  .hero__credit {
-    position: absolute;
-    right: 0;
-    bottom: var(--sp-4);
-    width: auto;
-    text-align: right;
-    color: rgb(163 174 187 / 0.75);
-    font-size: var(--fs-2xs);
-  }
-
   @media (max-width: 47.99rem) {
     .hero {
       align-items: end;
@@ -181,7 +202,7 @@ const bg = backgrounds.hero;
     }
 
     .hero__media :global(img) {
-      object-position: 64% 50%;
+      object-position: 73% 50%;
     }
 
     .hero__shade {
@@ -189,11 +210,8 @@ const bg = backgrounds.hero;
         linear-gradient(0deg, rgb(11 14 18 / 1) 0%, rgb(11 14 18 / 0.88) 48%, rgb(11 14 18 / 0.15) 78%, rgb(11 14 18 / 0.35) 100%);
     }
 
-    .hero__credit {
-      position: static;
-      text-align: left;
-      margin-top: var(--sp-6);
-    }
+    .hero__title-small { font-size:13vw; }
+    label { font-size:.88rem; }
 
     .hero__actions {
       width: 100%;
