@@ -17,11 +17,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', ye
 const next = [
   {
     title: 'Test on real devices',
-    text: 'Play the current build on an Android phone and, once a Mac is available, build and test on iPhone and iPad.',
-  },
-  {
-    title: 'Build the other five missions',
-    text: 'Warehouse, Apartment, Extraction, Hostage Site and Office Complex have briefings but no levels yet.',
+    text: 'Check touch controls, safe areas, performance, and saves on physical iOS and Android devices.',
   },
   {
     title: 'Defense mode',
@@ -29,7 +25,7 @@ const next = [
   },
   {
     title: 'Polish before any release',
-    text: 'Performance measured on devices, layout on notched screens, the game’s final name and identity, store preparation.',
+    text: 'Performance measured on devices, layout on notched screens, and store preparation.',
   },
 ];
 ---
@@ -40,8 +36,7 @@ const next = [
 >
   <PageHeader title="Development" note={`Build ${site.build.version}, ${site.build.stage.toLowerCase()}`}>
     <p>
-      The game is in development and not finished. This page records what has changed and where it stands,
-      using only what the project’s own documentation shows. There is no release date.
+      Version 1.0 is preparing for release with 18 missions, an academy, and three difficulty levels. The development log below describes earlier builds.
     </p>
   </PageHeader>
 
@@ -50,9 +45,7 @@ const next = [
       <div class="dev-grid__lead">
         <h2 id="platforms-title" class="dev-title">Platforms</h2>
         <p class="dim">
-          Phones and tablets in landscape are the target, with touch controls designed first. The game is developed and
-          tested on Windows. It is not available on any store, and no platform is confirmed for release until it has been
-          tested on real hardware.
+          The game targets iOS and Android phones and tablets in landscape, with touch controls.
         </p>
       </div>
       <PlatformList />
