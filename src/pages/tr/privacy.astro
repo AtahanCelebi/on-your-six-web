@@ -1,0 +1,36 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const form = site.supportForm;
+const updated = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(site.privacyUpdated));
+---
+
+<BaseLayout language="tr" title="Gizlilik politikası" description="On Your Six: Tactical Ops ve web sitesinde kişisel verilerin nasıl işlendiği.">
+  <PageHeader title="Gizlilik politikası" note={`Son güncelleme ${updated}`}>
+    <p>Bu politika Atahan Çelebi tarafından geliştirilen {site.title} oyununu ve bu web sitesini kapsar.</p>
+  </PageHeader>
+  <section class="section">
+    <div class="container prose">
+      <h2>Oyun verileri</h2>
+      <p>Oyun çevrimdışı çalışır, kişisel veri toplamaz veya göndermez. Kullanıcı hesabı, reklam ve uygulama içi analiz yoktur. Kampanya ilerlemesi ve ayarlar cihazında saklanır.</p>
+      <p>Kampanya ilerlemesini Ayarlar menüsünden sıfırlayabilirsin. Uygulamayı kaldırmak veya uygulama verilerini temizlemek kayıtları ve ayarları siler.</p>
+      <p>Uygulama mağazaları indirme verilerini kendi politikalarına göre işler. Cihaz ayarlarına bağlı olarak platform sağlayıcın uygulama verilerini yedekleyebilir veya geliştiriciye çökme raporları ve anonim kullanım istatistikleri sağlayabilir. Bu raporlar sorunları gidermek için kullanılır.</p>
+      <p>Oyun çocuklara yönelik değildir. Çocuklar dahil hiçbir oyuncudan kişisel veri toplamaz.</p>
+      <h2>Web sitesi</h2>
+      <p>Site çerez, yerel depolama, analiz, reklam veya takip araçları kullanmaz. Siteyi barındıran GitHub Pages, güvenlik ve işletim amacıyla IP adresi ve tarayıcı bilgisi gibi teknik veriler alabilir. Geliştirici bu günlüklere erişemez. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub gizlilik bildirimi</a>.</p>
+      <h2 id="support-requests">Destek talepleri</h2>
+      <p>Destek için bizimle iletişime geçtiğinde bize gönderdiğin bilgileri talebini yanıtlamak ve bildirdiğin sorunu gidermek için kullanırız. Bilgileri pazarlama amacıyla kullanmayız veya satmayız.</p>
+      {form.endpoint && <p>Form, e-posta adresini, konu seçimini ve mesajını alır. Ad, cihaz, işletim sistemi ve oyun sürümü isteğe bağlıdır. Mesajı {form.processor.name} e-postayla iletir ve gönderim sırasında IP adresi gibi teknik verileri alabilir. <a href={form.processor.privacyUrl}>Google gizlilik politikası</a>.</p>}
+      <p>Destek mesajlarını talebin sonuçlanmasına kadar ve son yanıtımızdan itibaren en fazla 12 ay süreyle saklarız. Mesajların daha erken silinmesini isteyebilirsin.</p>
+      <h2>Hakların ve iletişim</h2>
+      <p>Geçerli veri koruma yasaları kapsamında verilerine erişme, düzeltme, silme veya işlemeye itiraz etme talebinde bulunabilir ve bulunduğun yerin veri koruma makamına şikâyet iletebilirsin.</p>
+      <p>Sorular ve veri talepleri için <a href={href('tr/support/#contact')}>destek sayfasından</a> geliştiriciye ulaşabilirsin. {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}</p>
+      <p>Veri işleme biçimi değişirse politika, ilgili oyun sürümü çıkmadan önce güncellenir.</p>
+    </div>
+  </section>
+</BaseLayout>

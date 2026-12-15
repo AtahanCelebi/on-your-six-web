@@ -1,0 +1,32 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import SupportForm from '~/components/SupportForm.astro';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+
+const email = site.contact.email;
+---
+
+<BaseLayout language="tr" title="Destek" description="On Your Six: Tactical Ops için sık sorulan sorular ve destek iletişim bilgileri.">
+  <PageHeader title="Destek" note="Yardım ve iletişim">
+    <p>{site.title} hakkında soruların için geliştiriciye ulaşabilirsin.</p>
+  </PageHeader>
+  <section class="section">
+    <div class="container prose">
+      <h2>Sık sorulan sorular</h2>
+      <h3>Hangi cihazlarda oynanır?</h3>
+      <p>Oyun, iOS ve Android telefon ve tabletlerde yatay olarak dokunmatik kontrollerle oynanacak şekilde tasarlandı.</p>
+      <h3>Oyun ne zaman yayımlanacak ve ücretli mi?</h3>
+      <p>Oyun ücretsiz olacak. Yayın tarihi henüz açıklanmadı.</p>
+      <h3>İnternet bağlantısı veya kullanıcı hesabı gerekiyor mu?</h3>
+      <p>Oyun çevrimdışı çalışır ve kullanıcı hesabı gerektirmez.</p>
+      <h3>İlerlememi nasıl sıfırlarım?</h3>
+      <p>Oyunun Ayarlar menüsündeki İlerlemeyi Sıfırla seçeneğini kullan ve işlemi onayla. Uygulamayı kaldırmak veya cihaz ayarlarından uygulama verilerini temizlemek de kaydı siler.</p>
+      <h2 id="contact">İletişim</h2>
+      <SupportForm language="tr" />
+      {email && <p>Geliştirici: {site.developer}. E-posta: <a href={`mailto:${email}`}>{email}</a></p>}
+      <p>Destek sırasında gönderdiğin veriler hakkında bilgi için <a href={href('tr/privacy/#support-requests')}>gizlilik politikasına</a> bakabilirsin.</p>
+    </div>
+  </section>
+</BaseLayout>

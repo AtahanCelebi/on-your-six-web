@@ -13,6 +13,7 @@ import { absolute, href, relativePath } from '~/lib/url';
 interface Props {
   /** Page title without the site name. Omit on the home page. */
   title?: string;
+  language?: 'en' | 'tr';
   description?: string;
   /** Path of an image in public/ for social sharing (defaults to og-default.jpg). */
   ogImage?: string;
@@ -24,6 +25,7 @@ interface Props {
 
 const {
   title,
+  language = 'en',
   description = site.description,
   ogImage = 'og-default.jpg',
   ogImageAlt = 'SWAT operators on a night street, rendered in the game engine.',
@@ -32,19 +34,28 @@ const {
 } = Astro.props;
 
 const t = ui();
-const fullTitle = title ? `${title} | ${site.title}` : `${site.title}: tactical SWAT game in development`;
-const canonical = absolute(relativePath(Astro.url.pathname), Astro.site);
+const fullTitle = title ? `${title} | ${site.title}` : `${site.title} | Turn-based SWAT strategy`;
+const currentPath = relativePath(Astro.url.pathname);
+const englishPath = language === 'tr' ? currentPath.slice('tr/'.length) : currentPath;
+const translated = !noindex && ['', 'support/', 'privacy/'].includes(englishPath);
+const canonical = absolute(currentPath, Astro.site);
 const ogImageUrl = absolute(ogImage, Astro.site);
 ---
 
 <!doctype html>
-<html lang={site.locale}>
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {translated && (
+      <>
+        <link rel="alternate" hreflang="en" href={absolute(englishPath, Astro.site)} />
+        <link rel="alternate" hreflang="tr" href={absolute(`tr/${englishPath}`, Astro.site)} />
+      </>
+    )}
     <meta name="theme-color" content={site.themeColor} />
     <meta name="color-scheme" content="dark" />
 
@@ -63,7 +74,7 @@ const ogImageUrl = absolute(ogImage, Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content={language === 'tr' ? 'tr_TR' : 'en_GB'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -74,12 +85,12 @@ const ogImageUrl = absolute(ogImage, Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">{t.skipToContent}</a>
-    <Header />
+    <a class="skip-link" href="#main">{language === 'tr' ? 'İçeriğe geç' : t.skipToContent}</a>
+    <Header language={language} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer language={language} />
   </body>
 </html>
 

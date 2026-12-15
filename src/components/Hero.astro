@@ -39,7 +39,7 @@ const bg = backgrounds.hero;
       {site.isWorkingTitle && <span class="meta hero__wt">{t.status.workingTitle}</span>}
     </div>
 
-    <h1 id="hero-title" class="hero__title">
+    <h1 id="hero-title" class="hero__title" aria-label={site.title}>
       <span class="hero__title-small">{site.wordmark.small}</span>{' '}
       <span class="hero__title-large">{site.wordmark.large}</span>
     </h1>
@@ -135,7 +135,8 @@ const bg = backgrounds.hero;
   .hero__title-large {
     font-stretch: 78%;
     font-weight: 800;
-    font-size: var(--fs-hero);
+    font-size: clamp(2.75rem, 10vw, 8rem);
+    line-height: 0.95;
     letter-spacing: 0.02em;
     color: var(--c-text);
   }

@@ -50,13 +50,12 @@ export interface SiteConfig {
 }
 
 export const site: SiteConfig = {
-  // Final name, decided by the developer on 2026-12-11 (no App Store title clash found by the developer).
-  title: 'Pointman Tactics',
-  wordmark: { small: 'Pointman', large: 'Tactics' },
+  title: 'On Your Six: Tactical Ops',
+  wordmark: { small: 'On Your Six', large: 'Tactical Ops' },
   isWorkingTitle: false,
-  tagline: 'SWAT urban operations',
+  tagline: 'Turn-based SWAT strategy',
   description:
-    'A top-down tactical SWAT game in development. Plan every move of a four-operator team, then watch both sides act at the same time.',
+    'A single-player 3D SWAT strategy game with simultaneous turns, 18 missions, and an offline campaign for iOS and Android.',
   locale: 'en',
   // Decided by the developer on 2026-12-11 (relayed by the coordinator session): an individual, no company.
   developer: 'Atahan Çelebi',
@@ -72,9 +71,9 @@ export const site: SiteConfig = {
     retention: 'until your request is resolved, and no longer than 12 months after our last reply',
   },
   links: [],
-  build: { version: '0.1.0', stage: 'Early build, prototype' },
+  build: { version: '1.0', stage: 'Preparing for release' },
   pressImageTerms: null,
-  privacyUpdated: '2026-12-11',
+  privacyUpdated: '2026-12-15',
   themeColor: '#0b0e12',
 };
 

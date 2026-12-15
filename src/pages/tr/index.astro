@@ -1,0 +1,21 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import { site } from '~/config/site';
+import { href } from '~/lib/url';
+---
+
+<BaseLayout language="tr" title="Sıra tabanlı SWAT stratejisi" description="On Your Six: Tactical Ops, iOS ve Android için çevrimdışı oynanan, sıra tabanlı bir 3D SWAT strateji oyunudur.">
+  <PageHeader title={site.title} note="Sıra tabanlı SWAT stratejisi">
+    <p>Ekibinin hareketlerini sırayla planla. Turu başlattığında ekibin ve şüpheliler aynı anda harekete geçer.</p>
+  </PageHeader>
+  <section class="section">
+    <div class="container prose">
+      <h2>18 görev ve eğitim akademisi</h2>
+      <p>Akademide kontrolleri öğren, görevlerde rehineleri kurtar ve K9 köpeği Rex ile ekibini destekle. Kampanyayı üç zorluk seviyesinden birinde oyna.</p>
+      <h2>iOS ve Android</h2>
+      <p>Oyun tek oyunculudur ve çevrimdışı çalışır. Türkçe ve İngilizce dil desteği vardır. Ücretsiz yayımlanacaktır.</p>
+      <p><a href={href('tr/support/')}>Destek</a> · <a href={href('tr/privacy/')}>Gizlilik politikası</a></p>
+    </div>
+  </section>
+</BaseLayout>

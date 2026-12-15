@@ -10,16 +10,16 @@ import { href } from '~/lib/url';
 const faq: { q: string; a: string; link?: { href: string; label: string } }[] = [
   {
     q: 'Can I play the game?',
-    a: 'Not yet. The game is in development and there is no public build, beta or early access. It is not on any store.',
+    a: 'The game is preparing for release. A public release date has yet to be announced.',
   },
   {
     q: 'Which devices will it run on?',
-    a: 'It is being made for Android and iOS phones and tablets, played in landscape with touch controls. Neither has been tested on real devices yet, so no device list exists.',
+    a: 'The game is designed for Android and iOS phones and tablets, with landscape orientation and touch controls.',
     link: { href: 'development/', label: 'Platform status' },
   },
   {
     q: 'When will it be released, and what will it cost?',
-    a: 'Neither has been decided. Nothing will be announced here until it is true.',
+    a: 'The game will be free. A release date has yet to be announced.',
   },
   {
     q: 'Does the game need an internet connection or an account?',
@@ -45,8 +45,7 @@ const hasForm = site.supportForm.endpoint !== null;
 <BaseLayout title="Support" description={`Help and contact for ${site.title}: common questions and how to reach the developer.`}>
   <PageHeader title="Support" note="Help and contact">
     <p>
-      {site.title} is still in development and has not been released, so there is no live service to support yet. The
-      answers below cover the common questions.
+      Find answers to common questions about {site.title} and contact the developer.
     </p>
   </PageHeader>
 

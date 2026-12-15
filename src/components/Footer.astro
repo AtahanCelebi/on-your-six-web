@@ -5,6 +5,9 @@ import { site } from '~/config/site';
 import { ui } from '~/i18n';
 import { href } from '~/lib/url';
 
+interface Props { language: 'en' | 'tr' }
+const { language } = Astro.props;
+const turkish = language === 'tr';
 const t = ui();
 ---
 
@@ -12,11 +15,11 @@ const t = ui();
   <div class="container container--wide site-footer__grid">
     <div class="site-footer__id">
       <Wordmark size="footer" />
-      <p class="site-footer__statement">{t.footer.statement}</p>
-      <StatusBadge state="in-development">{t.status.inDevelopment}</StatusBadge>
+      <p class="site-footer__statement">{turkish ? 'iOS ve Android için tek oyunculu SWAT strateji oyunu.' : 'A single-player SWAT strategy game for iOS and Android.'}</p>
+      <StatusBadge state="in-development">{turkish ? 'Yayına hazırlanıyor' : 'Preparing for release'}</StatusBadge>
     </div>
 
-    <nav class="site-footer__nav" aria-label="Site">
+    {!turkish && <nav class="site-footer__nav" aria-label="Site">
       <p class="meta site-footer__heading">Explore</p>
       <ul>
         <li><a href={href('gameplay/')}>{t.nav.gameplay}</a></li>
@@ -24,14 +27,14 @@ const t = ui();
         <li><a href={href('development/')}>{t.nav.development}</a></li>
         <li><a href={href('press/')}>{t.nav.press}</a></li>
       </ul>
-    </nav>
+    </nav>}
 
-    <nav class="site-footer__nav" aria-label={t.footer.legal}>
-      <p class="meta site-footer__heading">{t.footer.legal}</p>
+    <nav class="site-footer__nav" aria-label={turkish ? 'Yasal bilgiler ve yardım' : t.footer.legal}>
+      <p class="meta site-footer__heading">{turkish ? 'Yasal bilgiler ve yardım' : t.footer.legal}</p>
       <ul>
-        <li><a href={href('privacy/')}>{t.footer.privacy}</a></li>
-        <li><a href={href('support/')}>{t.footer.support}</a></li>
-        <li><a href={href('credits/')}>{t.footer.credits}</a></li>
+        <li><a href={href(turkish ? 'tr/privacy/' : 'privacy/')}>{turkish ? 'Gizlilik politikası' : t.footer.privacy}</a></li>
+        <li><a href={href(turkish ? 'tr/support/' : 'support/')}>{turkish ? 'Destek' : t.footer.support}</a></li>
+        {!turkish && <li><a href={href('credits/')}>{t.footer.credits}</a></li>}
       </ul>
     </nav>
   </div>
@@ -40,7 +43,7 @@ const t = ui();
     <p class="meta">
       {site.title}{site.isWorkingTitle ? ` (${t.status.workingTitle.toLowerCase()})` : ''}, build {site.build.version}
     </p>
-    <p class="meta">{t.footer.fiction} {t.footer.notAffiliated}</p>
+    <p class="meta">{turkish ? 'Oyundaki olaylar ve karakterler kurgusaldır.' : `${t.footer.fiction} ${t.footer.notAffiliated}`}</p>
   </div>
 </footer>
 

@@ -4,10 +4,21 @@ import { site } from '~/config/site';
 import { ui } from '~/i18n';
 import { href, relativePath } from '~/lib/url';
 
+interface Props { language: 'en' | 'tr' }
+const { language } = Astro.props;
+const turkish = language === 'tr';
 const t = ui();
 const current = relativePath(Astro.url.pathname);
 
-const items = [
+const localized = new Set(['', 'support/', 'privacy/']);
+const otherLanguagePath = turkish
+  ? current.slice('tr/'.length)
+  : `tr/${localized.has(current) ? current : ''}`;
+const items = turkish ? [
+  { path: 'tr/', label: 'Ana sayfa' },
+  { path: 'tr/support/', label: 'Destek' },
+  { path: 'tr/privacy/', label: 'Gizlilik' },
+] : [
   { path: '', label: t.nav.home },
   { path: 'gameplay/', label: t.nav.gameplay },
   { path: 'media/', label: t.nav.media },
@@ -15,12 +26,12 @@ const items = [
   { path: 'press/', label: t.nav.press },
 ];
 
-const isCurrent = (path: string): boolean => (path === '' ? current === '' : current.startsWith(path));
+const isCurrent = (path: string): boolean => (path === '' || path === 'tr/' ? current === path : current.startsWith(path));
 ---
 
 <header class="site-header">
   <div class="container container--wide site-header__bar">
-    <a class="site-header__brand" href={href('')} aria-label={`${site.title}, home`}>
+    <a class="site-header__brand" href={href(turkish ? 'tr/' : '')} aria-label={site.title}>
       <Wordmark />
       {site.isWorkingTitle && <span class="site-header__wt meta">{t.status.workingTitle}</span>}
     </a>
@@ -30,14 +41,14 @@ const isCurrent = (path: string): boolean => (path === '' ? current === '' : cur
       type="button"
       aria-expanded="false"
       aria-controls="site-nav"
-      data-open-label={t.nav.menuOpen}
-      data-close-label={t.nav.menuClose}
+      data-open-label={turkish ? 'Menü' : t.nav.menuOpen}
+      data-close-label={turkish ? 'Kapat' : t.nav.menuClose}
     >
       <span class="site-header__toggle-icon" aria-hidden="true"></span>
-      <span class="site-header__toggle-text">{t.nav.menuOpen}</span>
+      <span class="site-header__toggle-text">{turkish ? 'Menü' : t.nav.menuOpen}</span>
     </button>
 
-    <nav id="site-nav" class="site-nav" aria-label={t.nav.label}>
+    <nav id="site-nav" class="site-nav" aria-label={turkish ? 'Ana menü' : t.nav.label}>
       <ul class="site-nav__list">
         {
           items.map((item) => (
@@ -52,6 +63,9 @@ const isCurrent = (path: string): boolean => (path === '' ? current === '' : cur
             </li>
           ))
         }
+        <li>
+          <a class="site-nav__link" href={href(otherLanguagePath)} lang={turkish ? 'en' : 'tr'}>{turkish ? 'English' : 'Türkçe'}</a>
+        </li>
       </ul>
     </nav>
   </div>
