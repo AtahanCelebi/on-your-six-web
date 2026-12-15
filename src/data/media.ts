@@ -14,7 +14,6 @@ import hostageFlashbang from '~/assets/media/hostage-flashbang.webp';
 import squadStacked from '~/assets/media/squad-stacked.webp';
 import hudPlanning from '~/assets/media/hud-planning.webp';
 import hudResolving from '~/assets/media/hud-resolving.webp';
-import menuMain from '~/assets/media/menu-main.webp';
 import menuCampaignMap from '~/assets/media/menu-campaign-map.webp';
 import menuBriefing from '~/assets/media/menu-briefing.webp';
 import menuDebrief from '~/assets/media/menu-debrief.webp';
@@ -201,14 +200,6 @@ export const media: MediaItem[] = [
     caption: 'The debrief: stars, losses, turns and score, and what the result unlocked.',
     category: 'menus',
     source: 'Mission debrief, demo progress',
-  },
-  {
-    id: 'menu-main',
-    image: menuMain,
-    alt: 'Main menu over a night street scene: the title Pointman Tactics, the campaign button, a greyed-out Defense entry marked Coming soon, Settings and Credits.',
-    caption: 'The main menu. Defense missions are listed but not available yet.',
-    category: 'menus',
-    source: 'Main menu, demo progress',
   },
 ];
 
