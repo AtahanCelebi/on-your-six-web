@@ -11,8 +11,8 @@ interface Props {
 const { size = 'header' } = Astro.props;
 ---
 
-<span class:list={['wordmark', `wordmark--${size}`]}>
-  <span class="wordmark__small">{site.wordmark.small}</span>{' '}
+<span lang="en" class:list={['wordmark', `wordmark--${size}`]}>
+  <span class="wordmark__small">{site.wordmark.small}:</span>{' '}
   <span class="wordmark__large">{site.wordmark.large}</span>
 </span>
 
