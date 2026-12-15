@@ -198,16 +198,21 @@ const bg = backgrounds.hero;
   @media (max-width: 47.99rem) {
     .hero {
       align-items: end;
-      padding-top: 14rem;
+      padding-top: 15rem;
+      min-height: 0;
+    }
+    .hero__media { height: 19rem; }
+    .hero__tagline { font-size: 1rem; text-wrap: balance; }
+    .hero__content { gap: 1rem;
     }
 
     .hero__media :global(img) {
-      object-position: 73% 50%;
+      object-position: 84% 50%;
     }
 
     .hero__shade {
       background:
-        linear-gradient(0deg, rgb(11 14 18 / 1) 0%, rgb(11 14 18 / 0.88) 48%, rgb(11 14 18 / 0.15) 78%, rgb(11 14 18 / 0.35) 100%);
+        linear-gradient(180deg, transparent 11rem, var(--c-night) 19rem);
     }
 
     .hero__title-small { font-size:13vw; }
