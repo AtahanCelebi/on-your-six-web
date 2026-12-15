@@ -1,6 +1,6 @@
 {
-  "name": "pointman-tactics-website",
-  "description": "Static promotional website for the game Pointman Tactics. Astro, static output, GitHub Pages.",
+  "name": "on-your-six-website",
+  "description": "Static promotional website for the game On Your Six: Tactical Ops. Astro, static output, GitHub Pages.",
   "private": true,
   "type": "module",
   "version": "0.1.0",
