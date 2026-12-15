@@ -11,12 +11,16 @@
 import { site } from '~/config/site';
 import { href } from '~/lib/url';
 
+interface Props { language?: 'en' | 'tr' }
+const { language = 'en' } = Astro.props;
+const tr = language === 'tr';
+const text = (en: string, turkish: string): string => tr ? turkish : en;
 const endpoint = site.supportForm.endpoint;
 const topics = [
-  { value: 'bug', label: 'Problem or bug' },
-  { value: 'gameplay', label: 'Question about the game' },
-  { value: 'privacy', label: 'Privacy or data request' },
-  { value: 'other', label: 'Something else' },
+  { value: 'bug', label: text('Problem or bug', 'Sorun veya hata') },
+  { value: 'gameplay', label: text('Question about the game', 'Oyun hakkında soru') },
+  { value: 'privacy', label: text('Privacy or data request', 'Gizlilik veya veri talebi') },
+  { value: 'other', label: text('Something else', 'Diğer') },
 ];
 const fallback = site.contact.email
   ? `You can also email ${site.contact.email}.`
@@ -30,28 +34,28 @@ const fallback = site.contact.email
       action={endpoint}
       method="post"
       data-support-form
-      data-msg-sending="Sending your request…"
-      data-msg-sent="Request sent. We will reply to the email address you gave."
-      data-msg-failed={`Your request was not sent. ${fallback}`}
-      data-msg-busy={`Too many requests are arriving right now, so yours was not sent. Try again in an hour. ${site.contact.email ? fallback : ''}`.trim()}
-      data-msg-invalid="Your request was not sent. Check these fields:"
+      data-msg-sending={text('Sending your request…', 'Talebin gönderiliyor…')}
+      data-msg-sent={text('Request sent. We will reply to the email address you gave.', 'Talebin gönderildi. Verdiğin e-posta adresine yanıt vereceğiz.')}
+      data-msg-failed={text(`Your request was not sent. ${fallback}`, 'Talebin gönderilemedi. Tekrar dene veya e-postayla ulaş.')}
+      data-msg-busy={text(`Too many requests are arriving right now. Try again in an hour. ${fallback}`, 'Şu anda çok fazla talep var. Bir saat sonra tekrar dene.')}
+      data-msg-invalid={text('Your request was not sent. Check these fields:', 'Talebin gönderilemedi. Şu alanları kontrol et:')}
     >
       <div class="sform__grid">
         <div class="sform__field">
-          <label for="sf-email">Email address</label>
+          <label for="sf-email">{text('Email address', 'E-posta adresi')}</label>
           <input id="sf-email" name="email" type="email" autocomplete="email" required maxlength="254" spellcheck="false" />
-          <p class="sform__hint">Only used to reply to you.</p>
+          <p class="sform__hint">{text('Only used to reply to you.', 'Yalnızca sana yanıt vermek için kullanılır.')}</p>
         </div>
 
         <div class="sform__field">
           <label for="sf-name">
-            Name <span class="sform__opt">(optional)</span>
+            {text('Name ', 'Ad ')}<span class="sform__opt">{text('(optional)', '(isteğe bağlı)')}</span>
           </label>
           <input id="sf-name" name="name" type="text" autocomplete="name" maxlength="100" />
         </div>
 
         <div class="sform__field">
-          <label for="sf-topic">Topic</label>
+          <label for="sf-topic">{text('Topic', 'Konu')}</label>
           <select id="sf-topic" name="topic" required>
             {topics.map((t) => <option value={t.value}>{t.label}</option>)}
           </select>
@@ -59,39 +63,39 @@ const fallback = site.contact.email
 
         <div class="sform__field">
           <label for="sf-device">
-            Device and system <span class="sform__opt">(optional)</span>
+            {text('Device and system ', 'Cihaz ve işletim sistemi ')}<span class="sform__opt">{text('(optional)', '(isteğe bağlı)')}</span>
           </label>
           <input id="sf-device" name="device" type="text" maxlength="100" aria-describedby="sf-device-hint" />
-          <p id="sf-device-hint" class="sform__hint">For example: Pixel 8, Android 15.</p>
+          <p id="sf-device-hint" class="sform__hint">{text('For example: Pixel 8, Android 15.', 'Örneğin Pixel 8, Android 15.')}</p>
         </div>
 
         <div class="sform__field">
           <label for="sf-version">
-            Game version <span class="sform__opt">(optional)</span>
+            {text('Game version ', 'Oyun sürümü ')}<span class="sform__opt">{text('(optional)', '(isteğe bağlı)')}</span>
           </label>
           <input id="sf-version" name="version" type="text" maxlength="40" />
         </div>
 
         <div class="sform__field sform__field--wide">
-          <label for="sf-message">Message</label>
+          <label for="sf-message">{text('Message', 'Mesaj')}</label>
           <textarea id="sf-message" name="message" required minlength="10" maxlength="5000" rows="7" aria-describedby="sf-message-hint"></textarea>
-          <p id="sf-message-hint" class="sform__hint">What happened, and what you expected. Please do not include passwords or payment details.</p>
+          <p id="sf-message-hint" class="sform__hint">{text('What happened, and what you expected. Please do not include passwords or payment details.', 'Ne olduğunu ve ne beklediğini yaz. Parola veya ödeme bilgisi ekleme.')}</p>
         </div>
 
         {/* Honeypot: hidden from people and assistive technology; bots that fill every field reveal themselves. */}
         <div class="sform__trap" aria-hidden="true">
-          <label for="sf-gotcha">Leave this field empty</label>
+          <label for="sf-gotcha">{text('Leave this field empty', 'Bu alanı boş bırak')}</label>
           <input id="sf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
         </div>
       </div>
 
       <p class="sform__privacy">
-        {`We use these details only to answer your request. The form is delivered to us by email through ${site.supportForm.processor.name}. Read the `}
-        <a href={href('privacy/#support-requests')}>privacy policy</a>{' for how long we keep messages and how to have them deleted.'}
+        {text(`We use these details to answer your request. ${site.supportForm.processor.name} delivers the form by email. `, `Bu bilgileri talebini yanıtlamak için kullanırız. ${site.supportForm.processor.name} formu e-postayla iletir. `)}
+        <a href={href(tr ? 'tr/privacy/#support-requests' : 'privacy/#support-requests')}>{text('Privacy policy', 'Gizlilik politikası')}</a>.
       </p>
 
       <div class="sform__actions">
-        <button class="sform__submit" type="submit">Send request</button>
+        <button class="sform__submit" type="submit">{text('Send request', 'Talebi gönder')}</button>
         <p class="sform__status" role="status" aria-live="polite" data-status></p>
       </div>
     </form>
